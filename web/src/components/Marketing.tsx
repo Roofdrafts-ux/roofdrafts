@@ -4,6 +4,7 @@
 // ════════════════════════════════════════════════════════════════
 import React from "react";
 import { Icon, Eyebrow, Reveal } from "./primitives";
+import { HeroReportViewer } from "./HeroReportViewer";
 import { RoofPlanHero, RoofPlanCompact } from "./RoofPlan";
 import { RoofPlanFromXml } from "./report/RoofPlanFromXml";
 import { COMMERCIAL_ROOF } from "./report/sampleRoofs";
@@ -292,109 +293,91 @@ export function Hero({
           opacity: 0.7,
         }}
       />
-      <div
-        style={{
-          position: "relative",
-          maxWidth: 1040,
-          margin: "0 auto",
-          padding: "64px 28px 40px",
-          textAlign: "center",
-        }}
-      >
-        <a className="tp-pill" href="#sla" style={{ cursor: "pointer", whiteSpace: "nowrap" }}>
-          <span className="tp-dot" style={{ color: "var(--nj2-success)", background: "var(--nj2-success)" }} />
-          <span style={{ fontFamily: "var(--nj2-font-mono)", fontSize: 11, color: "var(--nj2-fg-2)" }}>
-            6–10 hr target turnaround
-          </span>
-          <span style={{ width: 1, height: 11, background: "var(--nj2-border)" }} />
-          <span style={{ color: "var(--nj2-fg-2)" }}>standard residential reports</span>
-          <span style={{ color: "var(--nj2-fg-3)" }}>→</span>
-        </a>
-        <h1
-          style={{
-            fontFamily: "var(--nj2-font-display)",
-            fontWeight: 600,
-            fontSize: "clamp(40px, 6vw, 74px)",
-            letterSpacing: "-.04em",
-            lineHeight: 1.02,
-            margin: "26px auto 0",
-            maxWidth: 900,
-            textWrap: "balance",
-          }}
-        >
-          {variant === "speed" ? (
-            <>
-              Roof reports that <span style={{ color: "var(--tp-accent)" }}>beat the adjuster</span> to
-              the property.
-            </>
-          ) : variant === "trust" ? (
-            <>
-              The measurements your <span style={{ color: "var(--tp-accent)" }}>estimate</span> can
-              stand behind.
-            </>
-          ) : (
-            <>
-              {headline || "Precision roof measurements,"}
-              <br />
-              <span style={{ color: "var(--tp-accent)" }}>built for roofing professionals.</span>
-            </>
-          )}
-        </h1>
-        <p className="tp-lede" style={{ maxWidth: 620, margin: "24px auto 0", fontSize: 18 }}>
-          Roofdrafts is your outsourced roof measurement, drafting and estimation partner — area,
-          squares, pitch, ridges, hips and valleys, reviewed by our team before the report reaches
-          your inbox.
-        </p>
-        <div
-          style={{
-            marginTop: 28,
-            display: "flex",
-            gap: 10,
-            justifyContent: "center",
-            flexWrap: "wrap",
-          }}
-        >
-          <OrderButton className="nj2-btn tp-btn-accent nj2-btn-lg">
-            Order a report <span style={{ opacity: 0.8 }}>→</span>
-          </OrderButton>
-          <a className="nj2-btn nj2-btn-secondary nj2-btn-lg" href="#sample">
-            <Icon name="file-text" size={15} style={{ color: "var(--tp-blue)" }} /> See sample
-            work
+      <div className="rd-hero-grid">
+        <div className="rd-hero-text">
+          <a className="tp-pill" href="#sla" style={{ cursor: "pointer", whiteSpace: "nowrap" }}>
+            <span className="tp-dot" style={{ color: "var(--nj2-success)", background: "var(--nj2-success)" }} />
+            <span style={{ fontFamily: "var(--nj2-font-mono)", fontSize: 11, color: "var(--nj2-fg-2)" }}>
+              6–10 hr target turnaround
+            </span>
+            <span style={{ width: 1, height: 11, background: "var(--nj2-border)" }} />
+            <span style={{ color: "var(--nj2-fg-2)" }}>standard residential reports</span>
+            <span style={{ color: "var(--nj2-fg-3)" }}>→</span>
           </a>
+          <h1
+            style={{
+              fontFamily: "var(--nj2-font-display)",
+              fontWeight: 600,
+              fontSize: "clamp(38px, 4.7vw, 64px)",
+              letterSpacing: "-.04em",
+              lineHeight: 1.02,
+              margin: "26px 0 0",
+              textWrap: "balance",
+            }}
+          >
+            {variant === "speed" ? (
+              <>
+                Roof reports that <span style={{ color: "var(--tp-accent)" }}>beat the adjuster</span> to
+                the property.
+              </>
+            ) : variant === "trust" ? (
+              <>
+                The measurements your <span style={{ color: "var(--tp-accent)" }}>estimate</span> can
+                stand behind.
+              </>
+            ) : (
+              <>
+                {headline || "Precision roof measurements,"}
+                <br />
+                <span style={{ color: "var(--tp-accent)" }}>built for roofing professionals.</span>
+              </>
+            )}
+          </h1>
+          <p className="tp-lede" style={{ maxWidth: 560, margin: "24px 0 0", fontSize: 18 }}>
+            Roofdrafts is your outsourced roof measurement, drafting and estimation partner — area,
+            squares, pitch, ridges, hips and valleys, reviewed by our team before the report reaches
+            your inbox.
+          </p>
+          <div
+            style={{
+              marginTop: 28,
+              display: "flex",
+              gap: 10,
+              justifyContent: "flex-start",
+              flexWrap: "wrap",
+            }}
+          >
+            <OrderButton className="nj2-btn tp-btn-accent nj2-btn-lg">
+              Order a report <span style={{ opacity: 0.8 }}>→</span>
+            </OrderButton>
+            <a className="nj2-btn nj2-btn-secondary nj2-btn-lg" href="#sample">
+              <Icon name="file-text" size={15} style={{ color: "var(--tp-blue)" }} /> See sample
+              work
+            </a>
+          </div>
+          <div
+            style={{
+              marginTop: 18,
+              display: "flex",
+              gap: 14,
+              justifyContent: "flex-start",
+              flexWrap: "wrap",
+              fontFamily: "var(--nj2-font-mono)",
+              fontSize: 11,
+              color: "var(--nj2-fg-3)",
+              letterSpacing: ".02em",
+            }}
+          >
+            <span>PDF measurement reports</span>
+            <span style={{ color: "var(--nj2-fg-4)" }}>/</span>
+            <span>6–10 hr target turnaround</span>
+            <span style={{ color: "var(--nj2-fg-4)" }}>/</span>
+            <span>volume pricing</span>
+            <span style={{ color: "var(--nj2-fg-4)" }}>/</span>
+            <span>free sample report</span>
+          </div>
         </div>
-        <div
-          style={{
-            marginTop: 18,
-            display: "flex",
-            gap: 14,
-            justifyContent: "center",
-            flexWrap: "wrap",
-            fontFamily: "var(--nj2-font-mono)",
-            fontSize: 11,
-            color: "var(--nj2-fg-3)",
-            letterSpacing: ".02em",
-          }}
-        >
-          <span>PDF measurement reports</span>
-          <span style={{ color: "var(--nj2-fg-4)" }}>/</span>
-          <span>6–10 hr target turnaround</span>
-          <span style={{ color: "var(--nj2-fg-4)" }}>/</span>
-          <span>volume pricing</span>
-          <span style={{ color: "var(--nj2-fg-4)" }}>/</span>
-          <span>free sample report</span>
-        </div>
-      </div>
-      <div
-        id="sample"
-        style={{
-          position: "relative",
-          maxWidth: "var(--tp-maxw)",
-          margin: "0 auto 76px",
-          padding: "0 28px",
-          scrollMarginTop: 80,
-        }}
-      >
-        <SampleSketches />
+        <HeroReportViewer />
       </div>
     </section>
   );
