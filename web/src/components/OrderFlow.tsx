@@ -7,6 +7,7 @@ import React, { useState, useRef, useEffect } from "react";
 import { useFocusTrap } from "@/lib/use-focus-trap";
 import { Icon, RoofMark } from "./primitives";
 import { RoofPlanCompact } from "./RoofPlan";
+import { AddressMapPicker } from "./AddressMapPicker";
 
 type OrderData = {
   address: string;
@@ -41,6 +42,7 @@ export function OrderFlow({ open, onClose }: { open: boolean; onClose: () => voi
     email: "",
     phone: "",
   });
+  const [pin, setPin] = useState<{ lat: number | null; lng: number | null }>({ lat: null, lng: null });
   const [touched, setTouched] = useState(false);
   const reportId = useRef("RD-" + Math.floor(48000 + Math.random() * 1900));
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -73,6 +75,7 @@ export function OrderFlow({ open, onClose }: { open: boolean; onClose: () => voi
     setStep(0);
     setPhase("form");
     setTouched(false);
+    setPin({ lat: null, lng: null });
     reportId.current = "RD-" + Math.floor(48000 + Math.random() * 1900);
     setData({
       address: "",
@@ -93,14 +96,12 @@ export function OrderFlow({ open, onClose }: { open: boolean; onClose: () => voi
   };
 
   const RTYPES: Record<string, TypeMeta> = {
-    residential: { label: "Residential", icon: "house", sub: "Single & multi-family" },
-    commercial: { label: "Commercial", icon: "building-2", sub: "Flat / low-slope" },
-    threeD: { label: "3D / ESX wall", icon: "box", sub: "Walls + roof model" },
+    residential: { label: "Residential", icon: "house", sub: "PDF report · $15" },
+    commercial: { label: "Commercial", icon: "building-2", sub: "From $25 · quoted by size" },
+    threeD: { label: "PDF + ESX or XML", icon: "box", sub: "Report + sketch file · $17" },
   };
   const TURN: Record<string, TurnMeta> = {
-    standard: { label: "Standard", time: "6–10 hr", icon: "clock", sub: "Same-day before 4pm CT" },
-    rush: { label: "Rush", time: "3 hr", icon: "zap", sub: "Priority queue" },
-    bulk: { label: "Bulk / overnight", time: "By 7am", icon: "layers", sub: "10+ properties" },
+    standard: { label: "Standard", time: "6–10 hr", icon: "clock", sub: "Target turnaround, not a guarantee" },
   };
 
   const validStep = () => {
@@ -142,6 +143,8 @@ export function OrderFlow({ open, onClose }: { open: boolean; onClose: () => voi
           rtype: data.rtype,
           turnaround: data.turnaround,
           notes: data.notes,
+          lat: pin.lat,
+          lng: pin.lng,
         }),
       });
 
@@ -323,7 +326,7 @@ export function OrderFlow({ open, onClose }: { open: boolean; onClose: () => voi
                 <div>
                   <StepTitle
                     k="Where's the roof?"
-                    s="Enter the property address — no site visit needed. We'll pull the clearest aerial imagery available."
+                    s="Type the property address, use your location, or drop the pin on the roof. No site visit needed."
                   />
                   <div style={{ display: "grid", gap: 12, marginTop: 18 }}>
                     <Field label="Street address" req>
@@ -366,62 +369,19 @@ export function OrderFlow({ open, onClose }: { open: boolean; onClose: () => voi
                       </Field>
                     </div>
                   </div>
-                  {/* imagery preview */}
-                  <div
-                    className="tp-graph-fine"
-                    style={{
-                      marginTop: 16,
-                      borderRadius: "var(--nj2-r-lg)",
-                      border: "1px solid var(--nj2-border)",
-                      overflow: "hidden",
-                      position: "relative",
-                      height: 168,
-                      background: "var(--nj2-bg-sunken)",
+                  {/* address pin — the pin and the address fields stay in step */}
+                  <AddressMapPicker
+                    address={data.address}
+                    city={data.city}
+                    lat={pin.lat}
+                    lng={pin.lng}
+                    onChange={(p) => {
+                      if (p.address !== undefined || p.city !== undefined)
+                        setData((d) => ({ ...d, address: p.address ?? d.address, city: p.city ?? d.city }));
+                      if (p.lat !== undefined || p.lng !== undefined)
+                        setPin((q) => ({ lat: p.lat === undefined ? q.lat : p.lat, lng: p.lng === undefined ? q.lng : p.lng }));
                     }}
-                  >
-                    <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center" }}>
-                      {data.address.trim().length > 4 ? (
-                        <div style={{ textAlign: "center", maxWidth: 220 }}>
-                          <RoofPlanCompact pitch="6/12" animate={data.address} key={data.address.length} />
-                        </div>
-                      ) : (
-                        <div style={{ textAlign: "center", color: "var(--nj2-fg-3)" }}>
-                          <Icon name="satellite" size={22} style={{ color: "var(--nj2-fg-4)" }} />
-                          <div
-                            style={{
-                              fontFamily: "var(--nj2-font-mono)",
-                              fontSize: 11,
-                              marginTop: 8,
-                            }}
-                          >
-                            Imagery preview appears here
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                    <span
-                      className="tp-pill"
-                      style={{
-                        position: "absolute",
-                        top: 10,
-                        left: 10,
-                        padding: "3px 9px",
-                        fontSize: 10.5,
-                        fontFamily: "var(--nj2-font-mono)",
-                      }}
-                    >
-                      <span
-                        className="tp-dot"
-                        style={{
-                          color: "var(--nj2-success)",
-                          background: "var(--nj2-success)",
-                          width: 5,
-                          height: 5,
-                        }}
-                      />
-                      {data.address.trim().length > 4 ? "imagery located" : "awaiting address"}
-                    </span>
-                  </div>
+                  />
                 </div>
               )}
 
@@ -531,7 +491,7 @@ export function OrderFlow({ open, onClose }: { open: boolean; onClose: () => voi
                 <div>
                   <StepTitle
                     k="Where do we send it?"
-                    s="We'll email your PDF, ESX and XML here the moment QA signs off."
+                    s="We'll email your report here once our team has reviewed it."
                   />
                   <div style={{ display: "grid", gap: 12, marginTop: 18 }}>
                     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
@@ -692,8 +652,9 @@ export function OrderFlow({ open, onClose }: { open: boolean; onClose: () => voi
                         lineHeight: 1.4,
                       }}
                     >
-                      <b>Flat-rate, quoted same day.</b> You'll get a firm price by email before any
-                      charge — no card needed to place this order.
+                      <b>No card needed to place this order.</b> Residential reports are $15, or $17
+                      with an ESX or XML sketch file. Commercial roofs start at $25 and are quoted
+                      by size before any charge.
                     </span>
                   </div>
                   <div

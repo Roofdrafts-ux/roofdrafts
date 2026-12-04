@@ -57,6 +57,15 @@ export async function POST(req: NextRequest) {
     notes,
   } = body as Record<string, string | undefined>;
 
+  // Optional map pin from the order form. Stored only when both are valid numbers.
+  const latN = Number((body as Record<string, unknown>).lat);
+  const lngN = Number((body as Record<string, unknown>).lng);
+  const hasPin =
+    (body as Record<string, unknown>).lat != null &&
+    (body as Record<string, unknown>).lng != null &&
+    Number.isFinite(latN) && Number.isFinite(lngN) &&
+    Math.abs(latN) <= 90 && Math.abs(lngN) <= 180;
+
   if (!address || address.trim().length < 4) {
     return NextResponse.json({ error: "A valid street address is required." }, { status: 400 });
   }
@@ -76,6 +85,8 @@ export async function POST(req: NextRequest) {
     organizationId: membership?.organizationId ?? null,
     status: "PENDING" as const,
     address: fullAddress,
+    lat: hasPin ? latN : null,
+    lng: hasPin ? lngN : null,
     reportType,
     turnaround: turn,
     notes: notes?.trim() || null,
