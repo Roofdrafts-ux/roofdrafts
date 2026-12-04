@@ -10,27 +10,27 @@ import { OrderButton } from "./marketing/OrderModalProvider";
 export function SLA() {
   const tiers = [
     {
-      name: "Standard",
+      name: "Residential",
       time: "6–10 hr",
-      sub: "Median 6.4 hr",
+      sub: "Target turnaround",
       icon: "clock",
-      note: "Order before 4pm CT for same-day delivery.",
+      note: "Standard residential reports. Subject to complexity and capacity.",
       accent: "var(--tp-blue)",
     },
     {
-      name: "Rush",
-      time: "3 hr",
-      sub: "Priority queue",
-      icon: "zap",
-      note: "Jump the line when the adjuster is on the roof tomorrow.",
+      name: "Commercial",
+      time: "Quoted",
+      sub: "Per project",
+      icon: "building-2",
+      note: "Timing depends on square footage and roof complexity.",
       accent: "var(--nj2-mod-hire)",
     },
     {
-      name: "Bulk",
-      time: "Overnight",
-      sub: "10+ properties",
+      name: "Volume",
+      time: "Planned",
+      sub: "Recurring orders",
       icon: "layers",
-      note: "Batch a whole storm route; delivered by 7am local.",
+      note: "Tell us your monthly volume and we plan capacity with you.",
       accent: "var(--nj2-mod-seal)",
     },
   ];
@@ -42,20 +42,20 @@ export function SLA() {
           style={{ display: "grid", gridTemplateColumns: "1fr 1.15fr", gap: 56, alignItems: "center" }}
         >
           <div>
-            <Eyebrow>Turnaround &amp; SLA</Eyebrow>
-            <h2 className="tp-h2">Speed is the product. We treat the clock like a contract.</h2>
+            <Eyebrow>Turnaround</Eyebrow>
+            <h2 className="tp-h2">Fast turnaround, stated plainly.</h2>
             <p className="tp-lede" style={{ marginTop: 16, maxWidth: 460 }}>
-              Every order starts a timer the moment it&apos;s placed. Miss a deadline and the report
-              is on us — that&apos;s the Roofdrafts on-time guarantee, written into every account.
+              Our target for a standard residential report is 6–10 hours from order. It is a target,
+              not a guarantee, and depends on property complexity and operational capacity.
             </p>
             <div className="tp-ledger" style={{ margin: "26px 0" }} />
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px 20px" }}>
               {(
                 [
-                  ["shield-check", "On-time or it’s free"],
-                  ["user-check", "Human-verified, never raw AI"],
-                  ["target", "±2% area tolerance"],
-                  ["refresh-cw", "Free revisions for 30 days"],
+                  ["clock", "6–10 hr target turnaround"],
+                  ["user-check", "Reviewed by our team"],
+                  ["file-text", "PDF report delivery"],
+                  ["layers", "Volume pricing available"],
                 ] as [string, string][]
               ).map(([ic, t]) => (
                 <div key={t} style={{ display: "flex", gap: 9, alignItems: "flex-start" }}>
@@ -136,8 +136,8 @@ export function SLA() {
             >
               <span className="tp-dot" style={{ color: "var(--nj2-success)", background: "var(--nj2-success)" }} />
               <span style={{ fontFamily: "var(--nj2-font-mono)", fontSize: 11.5, color: "var(--nj2-fg-2)" }}>
-                Live queue · <span style={{ color: "var(--nj2-fg-1)", fontWeight: 600 }}>17 reports</span> in
-                production · avg <span style={{ color: "var(--nj2-fg-1)", fontWeight: 600 }}>5h 48m</span>
+                Target turnaround · <span style={{ color: "var(--nj2-fg-1)", fontWeight: 600 }}>6–10 hr</span> ·
+                standard residential reports
               </span>
             </div>
           </div>
@@ -211,16 +211,16 @@ export function Coverage() {
               If imagery exists, we can measure it.
             </h2>
             <p className="tp-lede" style={{ marginTop: 16, maxWidth: 440, color: "rgba(255,255,255,.66)" }}>
-              All 50 states, every county. Coastal storm zones, rural acreage, dense downtown cores —
-              multi-source imagery means we draft where drones can&apos;t fly and ladders won&apos;t
-              reach.
+              We serve roofing businesses across the United States. Send the property address and
+              any imagery you have. If we cannot measure a property to our standard, we tell you up
+              front.
             </p>
             <div style={{ display: "flex", gap: 28, marginTop: 28 }}>
               {(
                 [
-                  ["50", "states"],
-                  ["3,140+", "counties"],
-                  ["24/7", "storm response"],
+                  ["US", "service area"],
+                  ["PDF", "report delivery"],
+                  ["6–10 hr", "target turnaround"],
                 ] as [string, string][]
               ).map(([v, l]) => (
                 <div key={l}>
@@ -270,7 +270,7 @@ export function Coverage() {
                     color: "rgba(255,255,255,.55)",
                   }}
                 >
-                  Active metros
+                  Service areas include
                 </span>
                 <span
                   style={{
@@ -449,45 +449,45 @@ export function Pricing() {
       name: "Residential",
       icon: "house",
       desc: "Single & multi-family homes",
-      price: "$15",
+      price: "$20",
       unit: "per report",
       features: [
-        "PDF + ESX + XML",
-        "Pitch, squares & waste tables",
-        "6–10 hr standard turnaround",
-        "Free revisions, 30 days",
+        "PDF measurement report",
+        "$18 at 50–99 monthly orders",
+        "$15 at 100+ monthly orders",
+        "6–10 hr target turnaround",
       ],
       cta: "Order residential",
-      highlight: false,
+      highlight: true,
     },
     {
       name: "Commercial",
       icon: "building-2",
-      desc: "Flat, low-slope & multi-building",
-      price: "$35",
-      unit: "per building",
-      features: [
-        "Everything in Residential",
-        "Parapets & penetration counts",
-        "Up to 50 buildings per order",
-        "Dedicated estimator on file",
-      ],
-      cta: "Order commercial",
-      highlight: true,
-    },
-    {
-      name: "3D / ESX",
-      icon: "box",
-      desc: "Wall elevations + roof",
-      price: "$25",
+      desc: "Flat, low-slope & multi-section",
+      price: "From $25",
       unit: "per report",
       features: [
-        "Full 3D wall + roof model",
-        "Native Xactimate .ESX",
-        "Siding & gutter linework",
-        "Priority QA review",
+        "Large and multi-section roofs",
+        "Complex roof geometry",
+        "Priced by square footage",
+        "and complexity",
       ],
-      cta: "Order 3D",
+      cta: "Order commercial",
+      highlight: false,
+    },
+    {
+      name: "Xactimate & estimation",
+      icon: "box",
+      desc: "Drafting, estimates & exterior walls",
+      price: "Custom",
+      unit: "quoted per project",
+      features: [
+        "Scope reviewed before quoting",
+        "Uses your authorized software access",
+        "Exterior wall measurements",
+        "Priced on scope and monthly volume",
+      ],
+      cta: "Request a quote",
       highlight: false,
     },
   ];
@@ -504,11 +504,11 @@ export function Pricing() {
       <div style={{ maxWidth: "var(--tp-maxw)", margin: "0 auto" }}>
         <div style={{ textAlign: "center", maxWidth: 640, margin: "0 auto" }}>
           <Eyebrow style={{ justifyContent: "center" }}>Pricing</Eyebrow>
-          <h2 className="tp-h2">Flat-rate, per report. No subscriptions, no surprises.</h2>
+          <h2 className="tp-h2">Per-report pricing that steps down with volume.</h2>
           <p className="tp-lede" style={{ margin: "16px auto 0", maxWidth: 540 }}>
-            Reports start at <b style={{ color: "var(--nj2-fg-1)" }}>$15</b> — a fraction of what
-            EagleView or Hover charge for the same estimate. Volume and storm-route pricing scale down
-            from there, quoted the same day.
+            Residential reports are <b style={{ color: "var(--nj2-fg-1)" }}>$20</b> each and step
+            down to $15 at 100+ monthly orders. Commercial reports start at $25, depending on square
+            footage and complexity.
           </p>
         </div>
         <div
@@ -613,7 +613,7 @@ export function Pricing() {
             </Reveal>
           ))}
         </div>
-        {/* add-ons + competitor comparison */}
+        {/* volume tiers + sample offer */}
         <div
           style={{
             display: "flex",
@@ -626,77 +626,11 @@ export function Pricing() {
             color: "var(--nj2-fg-3)",
           }}
         >
-          <span>+ $10 rush · 3 hr</span>
+          <span>50–99 monthly orders · $18</span>
           <span style={{ color: "var(--nj2-fg-4)" }}>/</span>
-          <span>volume from $12</span>
+          <span>100+ monthly orders · $15</span>
           <span style={{ color: "var(--nj2-fg-4)" }}>/</span>
-          <span>no card to start</span>
-          <span style={{ color: "var(--nj2-fg-4)" }}>/</span>
-          <span>pay only on delivery</span>
-        </div>
-        <div
-          className="tp-cmp"
-          style={{ maxWidth: 760, margin: "40px auto 0", display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 12 }}
-        >
-          {(
-            [
-              ["Roofdrafts", "$15", true],
-              ["Hover", "~$45", false],
-              ["EagleView", "~$90", false],
-            ] as [string, string, boolean][]
-          ).map(([n, v, me]) => (
-            <div
-              key={n}
-              className="tp-card"
-              style={{
-                padding: "16px 18px",
-                textAlign: "center",
-                borderColor: me ? "var(--tp-accent)" : "var(--nj2-border)",
-                background: me ? "var(--tp-accent-soft)" : "var(--nj2-bg-card)",
-                boxShadow: "none",
-              }}
-            >
-              <div
-                style={{
-                  fontFamily: "var(--nj2-font-mono)",
-                  fontSize: 10.5,
-                  fontWeight: 600,
-                  letterSpacing: ".12em",
-                  textTransform: "uppercase",
-                  color: me ? "var(--tp-accent)" : "var(--nj2-fg-3)",
-                }}
-              >
-                {n}
-              </div>
-              <div
-                className="tp-num"
-                style={{
-                  fontFamily: "var(--nj2-font-display)",
-                  fontWeight: 600,
-                  fontSize: 26,
-                  letterSpacing: "-.03em",
-                  marginTop: 4,
-                  color: me ? "var(--tp-accent)" : "var(--nj2-fg-2)",
-                }}
-              >
-                {v}
-              </div>
-              <div style={{ fontFamily: "var(--nj2-font-mono)", fontSize: 10, color: "var(--nj2-fg-4)", marginTop: 2 }}>
-                residential report
-              </div>
-            </div>
-          ))}
-        </div>
-        <div
-          style={{
-            textAlign: "center",
-            fontFamily: "var(--nj2-font-mono)",
-            fontSize: 10.5,
-            color: "var(--nj2-fg-4)",
-            marginTop: 12,
-          }}
-        >
-          Competitor prices are typical published rates · for comparison only
+          <span>one complimentary residential report</span>
         </div>
       </div>
     </section>
@@ -711,7 +645,7 @@ export function CTAFooter() {
       [
         ["Residential", "#formats"],
         ["Commercial", "#formats"],
-        ["3D / ESX wall", "#formats"],
+        ["Exterior walls", "#formats"],
         ["Sample report", "#sample"],
       ],
     ],
@@ -730,7 +664,7 @@ export function CTAFooter() {
         ["Privacy policy", "#"],
         ["Terms", "#"],
         ["Accessibility", "#"],
-        ["On-time guarantee", "#sla"],
+        ["Turnaround", "#sla"],
       ],
     ],
   ];
@@ -816,7 +750,7 @@ export function CTAFooter() {
               Talk to an estimator
             </a>
             <div style={{ fontFamily: "var(--nj2-font-mono)", fontSize: 11, color: "#9FB6BF", textAlign: "center", marginTop: 4 }}>
-              On-time guarantee · 50-state coverage
+              6–10 hr target turnaround · US service
             </div>
           </div>
         </div>
@@ -849,8 +783,8 @@ export function CTAFooter() {
                 support@roofdrafts.com
               </a>{" "}
               ·{" "}
-              <a href="tel:+16823257399" style={{ color: "inherit" }}>
-                +1 (682) 325-7399
+              <a href="tel:+18177131381" style={{ color: "inherit" }}>
+                +1 (817) 713-1381
               </a>
               <br />
               1107 7th Ave, Fort Worth, TX 76104

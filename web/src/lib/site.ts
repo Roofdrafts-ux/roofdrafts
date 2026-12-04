@@ -6,6 +6,6 @@ export const SITE = {
   domain: "roofdrafts.com",
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://roofdrafts.com").replace(/\/$/, ""),
   description:
-    "Order an aerial roof-measurement report by address. Human-verified pitch, area, squares and line lengths delivered as PDF, Xactimate ESX and XML within a 6–10 hr SLA.",
+    "Your outsourced roof measurement, drafting and estimation partner. Order a roof measurement report by address: pitch, area, squares and line lengths delivered as a PDF, with a 6–10 hour target turnaround.",
   twitter: "@roofdrafts",
 } as const;

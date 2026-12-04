@@ -3,7 +3,7 @@ import { ImageResponse } from "next/og";
 // Branded social share card (used for link previews on Slack, iMessage, X, etc.)
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-export const alt = "Roofdrafts — accurate roof diagrams, delivered fast";
+export const alt = "Roofdrafts — precision roof measurements for roofing professionals";
 
 const CLAY = "#BE5630";
 const AMBER = "#E8B23A";
@@ -48,19 +48,19 @@ export default function OpengraphImage() {
         {/* headline */}
         <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
           <div style={{ display: "flex", flexDirection: "column", fontSize: 76, fontWeight: 700, letterSpacing: "-0.03em", lineHeight: 1.05, maxWidth: 940 }}>
-            <span style={{ color: INK }}>Accurate roof diagrams,</span>
-            <span style={{ color: CLAY }}>delivered before lunch.</span>
+            <span style={{ color: INK }}>Precision roof measurements,</span>
+            <span style={{ color: CLAY }}>built for roofing pros.</span>
           </div>
           <div style={{ fontSize: 28, color: "#585041", maxWidth: 900, lineHeight: 1.4 }}>
-            Human-verified area, squares, pitch and line lengths — PDF, Xactimate ESX and XML in 6–10 hours.
+            Your outsourced roof measurement, drafting and estimation partner. PDF reports with a 6–10 hour target turnaround.
           </div>
         </div>
 
         {/* footer chips */}
         <div style={{ display: "flex", gap: 16, fontSize: 22, color: MUTED }}>
-          <span>±2% accuracy guarantee</span>
+          <span>From $15 per report at volume</span>
           <span style={{ color: "#C9BFA8" }}>·</span>
-          <span>50-state coverage</span>
+          <span>One free sample report</span>
           <span style={{ color: "#C9BFA8" }}>·</span>
           <span>roofdrafts.com</span>
         </div>

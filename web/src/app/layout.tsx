@@ -13,7 +13,7 @@ const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono", displ
 const logo = Inter({ subsets: ["latin"], variable: "--font-logo", display: "swap" });
 const fontVars = `${display.variable} ${body.variable} ${mono.variable} ${logo.variable}`;
 
-const TITLE = "Roofdrafts — Accurate roof diagrams, delivered fast";
+const TITLE = "Roofdrafts — Precision roof measurements for roofing professionals";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),

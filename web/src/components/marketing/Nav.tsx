@@ -57,11 +57,11 @@ export function Nav() {
         </nav>
         <div style={{ flex: 1 }} />
         <a
-          href="tel:+16823257399"
+          href="tel:+18177131381"
           className="tp-navlink tp-nav-phone"
           style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
         >
-          <Icon name="phone" size={13} style={{ opacity: 0.6 }} /> (682) 325-7399
+          <Icon name="phone" size={13} style={{ opacity: 0.6 }} /> (817) 713-1381
         </a>
         <a href="/auth/signin" className="tp-navlink tp-nav-auth">Sign in</a>
         <a href="/auth/signup" className="nj2-btn nj2-btn-sm tp-nav-auth" style={{ background: "transparent", border: "1px solid var(--nj2-border-subtle, #d8d2c7)" }}>

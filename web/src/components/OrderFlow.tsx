@@ -538,7 +538,7 @@ export function OrderFlow({ open, onClose }: { open: boolean; onClose: () => voi
                       <Field label="Full name" req>
                         <input
                           className="tp-input"
-                          placeholder="Marcus DeLeon"
+                          placeholder="Full name"
                           value={data.name}
                           onChange={(e) => set("name", e.target.value)}
                           autoFocus
@@ -574,7 +574,7 @@ export function OrderFlow({ open, onClose }: { open: boolean; onClose: () => voi
                     <Field label="Phone" hint="optional">
                       <input
                         className="tp-input"
-                        placeholder="+1 (682) 325-7399"
+                        placeholder="Your phone number"
                         value={data.phone}
                         onChange={(e) => set("phone", e.target.value)}
                       />
@@ -709,9 +709,9 @@ export function OrderFlow({ open, onClose }: { open: boolean; onClose: () => voi
                   >
                     <span>PDF + ESX + XML</span>
                     <span style={{ color: "var(--nj2-fg-4)" }}>/</span>
-                    <span>±2% guarantee</span>
+                    <span>reviewed before release</span>
                     <span style={{ color: "var(--nj2-fg-4)" }}>/</span>
-                    <span>on-time or free</span>
+                    <span>6–10 hr target</span>
                   </div>
                 </div>
               )}

@@ -16,7 +16,7 @@ const JSON_LD = {
       contactPoint: {
         "@type": "ContactPoint",
         contactType: "customer support",
-        telephone: "+1-682-325-7399",
+        telephone: "+1-817-713-1381",
         email: "support@roofdrafts.com",
         areaServed: "US",
       },
@@ -29,7 +29,7 @@ const JSON_LD = {
       areaServed: { "@type": "Country", name: "United States" },
       serviceType: "Roof measurement and estimating report",
       description:
-        "Human-verified aerial roof reports — area, squares, pitch and line lengths delivered as PDF, Xactimate ESX and XML within a 6–10 hour SLA.",
+        "Outsourced roof measurement, drafting and estimation support — area, squares, pitch and line lengths delivered as a PDF report, with a 6–10 hour target turnaround for standard residential reports.",
     },
     {
       "@type": "WebSite",

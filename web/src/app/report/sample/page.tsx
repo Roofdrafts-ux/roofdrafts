@@ -143,8 +143,8 @@ export default function SampleReportPage() {
             square footage and the complexity of the roof structure. Actual waste varies with the
             contractor&apos;s installation methods, jobsite practices, and other contributing
             factors — final material quantities should be confirmed by the installing crew.
-            Measurements derive from a 3D model traced from aerial imagery and verified by a human
-            estimator to a ±2% area tolerance.
+            Measurements derive from a 3D model traced from aerial imagery and reviewed by our team
+            before release.
           </p>
         </footer>
       </div>

@@ -7,7 +7,7 @@ import { OrderModalProvider } from "./marketing/OrderModalProvider";
 import { Nav } from "./marketing/Nav";
 import { FAQ } from "./marketing/FAQ";
 import { Hero, TrustBar, HowItWorks, Formats } from "./Marketing";
-import { SLA, Coverage, Testimonials, Pricing, CTAFooter } from "./Marketing2";
+import { SLA, Coverage, Pricing, CTAFooter } from "./Marketing2";
 
 export function App() {
   return (
@@ -15,13 +15,12 @@ export function App() {
       <a href="#content" className="rd-skip-link">Skip to content</a>
       <Nav />
       <main id="content">
-        <Hero headline="Accurate roof diagrams," variant="default" />
+        <Hero headline="Precision roof measurements," variant="default" />
         <TrustBar />
         <HowItWorks />
         <Formats />
         <SLA />
         <Coverage />
-        <Testimonials />
         <Pricing />
         <FAQ />
         <CTAFooter />

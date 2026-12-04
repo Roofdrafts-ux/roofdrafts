@@ -136,7 +136,7 @@ export const pdfExporter: Exporter = {
 
     // ── Footer ──
     text(
-      "Surface area via Newell's method on 3-D vertices · squares = surface ÷ 100 · ±2% accuracy contract",
+      "Surface area via Newell's method on 3-D vertices · squares = surface ÷ 100",
       M,
       M - 14,
       7.5,

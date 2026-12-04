@@ -291,7 +291,7 @@ export function ChatWidget() {
                 </span>
               </button>
               <div className="rd-chat-home-foot">
-                Mon–Sat · 7am–7pm CT · (682) 325-7399
+                Mon–Sat · 7am–7pm CT · (817) 713-1381
               </div>
             </div>
           )}

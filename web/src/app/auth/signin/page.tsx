@@ -120,7 +120,7 @@ function SignInForm() {
           Don't have an account?{" "}
           <Link href="/auth/signup" className="rd-auth-link">Create one</Link>
         </p>
-        <p className="rd-auth-trust">±2% accuracy · 50-state coverage · Xactimate-ready</p>
+        <p className="rd-auth-trust">PDF measurement reports · 6–10 hr target turnaround · volume pricing</p>
       </div>
     </div>
   );

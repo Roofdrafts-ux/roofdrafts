@@ -181,8 +181,7 @@ export function ReportFrame() {
                 <span style={{ color: "var(--nj2-fg-4)" }}>id&nbsp;&nbsp;&nbsp;</span>RD-48213
               </div>
               <div>
-                <span style={{ color: "var(--nj2-fg-4)" }}>±&nbsp;&nbsp;&nbsp;&nbsp;</span>2% area
-                tolerance
+                <span style={{ color: "var(--nj2-fg-4)" }}>fmt&nbsp;&nbsp;</span>PDF report
               </div>
               <div>
                 <span style={{ color: "var(--nj2-fg-4)" }}>ready</span> 6h 12m
@@ -215,7 +214,7 @@ export function ReportFrame() {
             </div>
           </div>
           <div style={{ marginTop: "auto", display: "flex", gap: 6 }}>
-            {["PDF", "ESX", "XML"].map((f) => (
+            {["PDF report"].map((f) => (
               <span
                 key={f}
                 className="tp-pill"
@@ -297,10 +296,10 @@ export function Hero({
         <a className="tp-pill" href="#sla" style={{ cursor: "pointer", whiteSpace: "nowrap" }}>
           <span className="tp-dot" style={{ color: "var(--nj2-success)", background: "var(--nj2-success)" }} />
           <span style={{ fontFamily: "var(--nj2-font-mono)", fontSize: 11, color: "var(--nj2-fg-2)" }}>
-            6–10 hr turnaround
+            6–10 hr target turnaround
           </span>
           <span style={{ width: 1, height: 11, background: "var(--nj2-border)" }} />
-          <span style={{ color: "var(--nj2-fg-2)" }}>same-day before 4pm CT</span>
+          <span style={{ color: "var(--nj2-fg-2)" }}>standard residential reports</span>
           <span style={{ color: "var(--nj2-fg-3)" }}>→</span>
         </a>
         <h1
@@ -327,15 +326,15 @@ export function Hero({
             </>
           ) : (
             <>
-              {headline || "Accurate roof diagrams,"}
+              {headline || "Precision roof measurements,"}
               <br />
-              <span style={{ color: "var(--tp-accent)" }}>delivered before lunch.</span>
+              <span style={{ color: "var(--tp-accent)" }}>built for roofing professionals.</span>
             </>
           )}
         </h1>
         <p className="tp-lede" style={{ maxWidth: 620, margin: "24px auto 0", fontSize: 18 }}>
-          Roofdrafts turns aerial imagery into precise, estimate-ready roof reports — area, squares,
-          pitch, ridges, hips and valleys — every one checked by a human estimator before it lands in
+          Roofdrafts is your outsourced roof measurement, drafting and estimation partner — area,
+          squares, pitch, ridges, hips and valleys, reviewed by our team before the report reaches
           your inbox.
         </p>
         <div
@@ -368,13 +367,13 @@ export function Hero({
             letterSpacing: ".02em",
           }}
         >
-          <span>Xactimate-ready ESX</span>
+          <span>PDF measurement reports</span>
           <span style={{ color: "var(--nj2-fg-4)" }}>/</span>
-          <span>±2% area tolerance</span>
+          <span>6–10 hr target turnaround</span>
           <span style={{ color: "var(--nj2-fg-4)" }}>/</span>
-          <span>50-state coverage</span>
+          <span>volume pricing</span>
           <span style={{ color: "var(--nj2-fg-4)" }}>/</span>
-          <span>flat-rate pricing</span>
+          <span>free sample report</span>
         </div>
       </div>
       <div
@@ -396,10 +395,10 @@ export function Hero({
 /* ───────── TRUST BAR ───────── */
 export function TrustBar() {
   const stats: [string, string][] = [
-    ["41,000+", "reports delivered"],
-    ["6.4 hr", "median turnaround"],
-    ["±2%", "area tolerance, guaranteed"],
-    ["98.7%", "pass adjuster review"],
+    ["6–10 hr", "target turnaround"],
+    ["PDF", "measurement report"],
+    ["From $15", "per report at volume"],
+    ["1 free", "sample report"],
   ];
   return (
     <section
@@ -422,7 +421,7 @@ export function TrustBar() {
             padding: "20px 0 4px",
           }}
         >
-          The estimating backbone for roofers, restoration firms &amp; independent adjusters
+          Your outsourced measurement, drafting &amp; estimation partner
         </div>
         <div className="tp-stat-grid" style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)" }}>
           {stats.map(([v, l], i) => (
@@ -464,7 +463,7 @@ export function HowItWorks() {
       k: "Order",
       icon: "map-pin",
       t: "Drop a pin or paste an address.",
-      sub: "No site visit, no ladder, no drone. Enter the property address and pick the report type — residential, commercial, or 3D wall.",
+      sub: "No site visit, no ladder, no drone. Enter the property address and pick the report type — residential, commercial or exterior wall.",
     },
     {
       n: "02",
@@ -478,14 +477,14 @@ export function HowItWorks() {
       k: "Verify",
       icon: "shield-check",
       t: "A human estimator checks every facet.",
-      sub: "No raw AI output ships. An estimator confirms pitch, area and line counts against a ±2% tolerance before release.",
+      sub: "No raw AI output ships. Our team checks pitch, area and line counts before release.",
     },
     {
       n: "04",
       k: "Deliver",
       icon: "download",
-      t: "PDF, ESX and XML in your inbox.",
-      sub: "Drop the ESX straight into Xactimate. Median delivery 6.4 hours — same-day on orders placed before 4pm CT.",
+      t: "Your PDF report, in your inbox.",
+      sub: "Target turnaround for standard residential reports is 6–10 hours, subject to property complexity and capacity.",
     },
   ];
   return (
@@ -591,8 +590,8 @@ export function Formats() {
       pitch: "6/12",
       variant: "residential" as const,
       t: "Residential roof report",
-      desc: "Single-family and multi-family homes. Area, squares, pitch, and every ridge, hip and valley — with waste tables.",
-      items: ["Pitch & squares", "Waste calc 0–22%", "Material order ready"],
+      desc: "Single-family and multi-family homes. Area, squares, pitch, and every ridge, hip, valley, eave and rake.",
+      items: ["Pitch & squares", "Facet areas", "Line lengths"],
     },
     {
       tag: "Commercial",
@@ -600,17 +599,17 @@ export function Formats() {
       pitch: "Low-slope",
       variant: "commercial" as const,
       t: "Commercial roof report",
-      desc: "Warehouses, retail, flat and low-slope. Parapets, drains, penetrations and accurate perimeter linework.",
-      items: ["Perimeter & area", "Penetration counts", "Up to 50 buildings"],
+      desc: "Warehouses, retail, flat and low-slope. Large and multi-section roofs, measured section by section.",
+      items: ["Perimeter & area", "Multiple sections", "Complex geometry"],
     },
     {
-      tag: "3D / ESX",
+      tag: "Exterior walls",
       icon: "box",
-      pitch: "Wall ESX",
+      pitch: "Elevations",
       variant: "wall3d" as const,
-      t: "3D ESX wall diagram",
-      desc: "Full 3D model with wall elevations exported as an Xactimate-ready ESX — siding, gutters and more, in one sketch.",
-      items: ["Walls + roof", "Native .ESX", "Drag into Xactimate"],
+      t: "Exterior wall measurements",
+      desc: "Wall dimensions, surface areas and elevation drawings. Xactimate drafting and complete estimation are quoted separately.",
+      items: ["Wall dimensions", "Surface areas", "Custom pricing"],
     },
   ];
   return (
@@ -627,10 +626,10 @@ export function Formats() {
       <div style={{ maxWidth: "var(--tp-maxw)", margin: "0 auto" }}>
         <div style={{ textAlign: "center", maxWidth: 680, margin: "0 auto" }}>
           <Eyebrow style={{ justifyContent: "center" }}>Reports &amp; formats</Eyebrow>
-          <h2 className="tp-h2">One sketch. Every file your workflow needs.</h2>
+          <h2 className="tp-h2">One sketch. Every measurement your team needs.</h2>
           <p className="tp-lede" style={{ margin: "16px auto 0", maxWidth: 560 }}>
-            Pick the report; we deliver it as a signed PDF, a native Xactimate ESX, and raw XML — so
-            it drops straight into your estimate.
+            Pick the report; we deliver a detailed roof sketch and the full measurement report as a
+            PDF your team can work from.
           </p>
         </div>
         <div
@@ -749,11 +748,10 @@ export function Formats() {
             </span>
             {(
               [
-                ["file-text", "PDF · ESX · XML"],
-                ["box", "Your logo & branding"],
-                ["layers", "Material order export"],
-                ["scan-line", "Property photos"],
-                ["target", "±2% accuracy guarantee"],
+                ["file-text", "PDF report"],
+                ["scan-line", "Detailed roof sketch"],
+                ["layers", "Facet areas & pitch"],
+                ["target", "Line measurements"],
               ] as [string, string][]
             ).map(([ic, label]) => (
               <span
