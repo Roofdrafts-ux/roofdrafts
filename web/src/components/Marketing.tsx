@@ -6,7 +6,7 @@ import React from "react";
 import { Icon, Eyebrow, Reveal } from "./primitives";
 import { RoofPlanHero, RoofPlanCompact } from "./RoofPlan";
 import { RoofPlanFromXml } from "./report/RoofPlanFromXml";
-import { RESIDENTIAL_ROOF, COMMERCIAL_ROOF } from "./report/sampleRoofs";
+import { COMMERCIAL_ROOF } from "./report/sampleRoofs";
 import { computeRoof, commas, MODEL_CROSS_GABLE } from "@/lib/roofcalc";
 import { OrderButton } from "./marketing/OrderModalProvider";
 
@@ -350,8 +350,8 @@ export function Hero({
             Order a report <span style={{ opacity: 0.8 }}>→</span>
           </OrderButton>
           <a className="nj2-btn nj2-btn-secondary nj2-btn-lg" href="#sample">
-            <Icon name="file-text" size={15} style={{ color: "var(--tp-blue)" }} /> See a sample
-            report
+            <Icon name="file-text" size={15} style={{ color: "var(--tp-blue)" }} /> See sample
+            work
           </a>
         </div>
         <div
@@ -386,9 +386,81 @@ export function Hero({
           scrollMarginTop: 80,
         }}
       >
-        <ReportFrame />
+        <SampleSketches />
       </div>
     </section>
+  );
+}
+
+/* ───────── SAMPLE SKETCHES — genuine Roofdrafts roof sketches (hero centerpiece) ───────── */
+export function SampleSketches() {
+  const items = [
+    { src: "/samples/roof-sketch-1.png", w: 634, h: 456, label: "Residential roof sketch · facets F1–F28" },
+    { src: "/samples/roof-sketch-2.png", w: 833, h: 706, label: "Residential roof sketch · facets F1–F35" },
+  ];
+  return (
+    <div
+      style={{
+        position: "relative",
+        borderRadius: "var(--nj2-r-2xl)",
+        border: "1px solid var(--nj2-border)",
+        background: "var(--nj2-bg-card)",
+        overflow: "hidden",
+        boxShadow: "var(--nj2-shadow-sm)",
+      }}
+    >
+      <div
+        style={{
+          padding: "13px 20px",
+          borderBottom: "1px solid var(--nj2-border-subtle)",
+          fontFamily: "var(--nj2-font-mono)",
+          fontSize: 11,
+          fontWeight: 600,
+          letterSpacing: ".14em",
+          textTransform: "uppercase",
+          color: "var(--nj2-fg-3)",
+        }}
+      >
+        Sample work · roof sketches from Roofdrafts reports
+      </div>
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+          gap: 1,
+          background: "var(--nj2-border-subtle)",
+        }}
+      >
+        {items.map((it) => (
+          <figure
+            key={it.src}
+            style={{ margin: 0, background: "#fff", padding: "22px 22px 16px", display: "flex", flexDirection: "column" }}
+          >
+            <div style={{ flex: 1, display: "grid", placeItems: "center", minHeight: 280 }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={it.src}
+                alt={it.label}
+                width={it.w}
+                height={it.h}
+                style={{ display: "block", width: "auto", height: "auto", maxWidth: "100%", maxHeight: 380 }}
+              />
+            </div>
+            <figcaption
+              style={{
+                fontFamily: "var(--nj2-font-mono)",
+                fontSize: 11,
+                color: "#585041",
+                textAlign: "center",
+                marginTop: 14,
+              }}
+            >
+              {it.label}
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -648,7 +720,16 @@ export function Formats() {
                 >
                   <div style={{ maxWidth: 230, margin: "0 auto" }}>
                     {r.variant === "residential" ? (
-                      <RoofPlanFromXml roof={RESIDENTIAL_ROOF} rotate showLegend={false} showNorth={false} padding={18} />
+                      // Genuine Roofdrafts roof sketch.
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src="/samples/roof-sketch-1.png"
+                        alt="Roofdrafts residential roof sketch with labelled facets"
+                        width={634}
+                        height={456}
+                        loading="lazy"
+                        style={{ display: "block", width: "100%", height: "auto", background: "#fff", borderRadius: 6, margin: "6px 0 10px" }}
+                      />
                     ) : r.variant === "commercial" ? (
                       <RoofPlanFromXml roof={COMMERCIAL_ROOF} showLegend={false} showNorth={false} padding={18} />
                     ) : (

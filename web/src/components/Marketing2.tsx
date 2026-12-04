@@ -469,8 +469,8 @@ export function Pricing() {
       features: [
         "Large and multi-section roofs",
         "Complex roof geometry",
-        "Priced by square footage",
-        "and complexity",
+        "Priced by size and complexity",
+        "Quoted per project",
       ],
       cta: "Order commercial",
       highlight: false,
@@ -646,7 +646,7 @@ export function CTAFooter() {
         ["Residential", "#formats"],
         ["Commercial", "#formats"],
         ["Exterior walls", "#formats"],
-        ["Sample report", "#sample"],
+        ["Sample work", "#sample"],
       ],
     ],
     [
