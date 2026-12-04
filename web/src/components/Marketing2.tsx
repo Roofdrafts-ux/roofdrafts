@@ -827,7 +827,7 @@ export function CTAFooter() {
                 +1 (817) 713-1381
               </a>
               <br />
-              1107 7th Ave, Fort Worth, TX 76104
+              611 South DuPont Highway, Dover, DE 19901, USA
             </div>
           </div>
           {cols.map(([h, links]) => (
@@ -876,7 +876,7 @@ export function CTAFooter() {
             <span className="tp-dot" style={{ color: "var(--nj2-success)", background: "var(--nj2-success)" }} /> All
             systems operational
           </span>
-          <span>Fort Worth · Delaware</span>
+          <span>Dover, Delaware</span>
         </div>
       </div>
     </section>
