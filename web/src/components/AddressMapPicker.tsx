@@ -148,13 +148,15 @@ export function AddressMapPicker({
         );
         const sat = L.tileLayer(
           "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-          { maxZoom: 21, maxNativeZoom: 19, attribution: "Imagery &copy; Esri, Maxar, Earthstar Geographics" }
+          { maxZoom: 21, maxNativeZoom: 19, attribution: "&copy; Esri, Maxar, Earthstar Geographics" }
         ).addTo(m);
         const street = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
           maxZoom: 21,
           maxNativeZoom: 19,
           attribution: "&copy; OpenStreetMap contributors",
         });
+        // Drop the optional "Leaflet" prefix; the imagery credit itself is required by the providers.
+        m.attributionControl.setPrefix(false);
         L.control.layers({ Satellite: sat, Street: street }, undefined, { collapsed: false }).addTo(m);
         m.on("click", (e: any) => movePin(e.latlng.lat, e.latlng.lng));
         map.current = m;
@@ -237,7 +239,8 @@ export function AddressMapPicker({
           background: "var(--nj2-bg-sunken)",
         }}
       >
-        <div ref={box} style={{ height: 250, width: "100%" }} aria-label="Map: click or drag the pin to the property" />
+        <style>{`.rd-map .leaflet-control-attribution{font-size:9px;line-height:1.5;padding:0 5px;background:rgba(255,255,255,.5);color:#3a3a3a}.rd-map .leaflet-control-attribution a{color:inherit}`}</style>
+        <div ref={box} className="rd-map" style={{ height: 250, width: "100%" }} aria-label="Map: click or drag the pin to the property" />
         <button
           type="button"
           onClick={useMyLocation}
