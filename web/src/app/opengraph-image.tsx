@@ -58,7 +58,7 @@ export default function OpengraphImage() {
 
         {/* footer chips */}
         <div style={{ display: "flex", gap: 16, fontSize: 22, color: MUTED }}>
-          <span>From $15 per report at volume</span>
+          <span>Residential PDF reports $15</span>
           <span style={{ color: "#C9BFA8" }}>·</span>
           <span>One free sample report</span>
           <span style={{ color: "#C9BFA8" }}>·</span>

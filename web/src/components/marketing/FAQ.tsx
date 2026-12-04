@@ -10,7 +10,7 @@ const ITEMS: [string, string][] = [
   ],
   [
     "Do you provide Xactimate files or complete estimates?",
-    "Xactimate drafting and complete estimation are separate services under custom pricing. We review the scope and your authorized software access before quoting, and confirm what is feasible for your workflow first.",
+    "Yes. The roof sketch is available as an ESX or XML file for $15 per roof, or $17 bundled with the PDF report; a second native format of the same sketch is $5 more. A sketch file carries no priced line items. Simple roof-only Xactimate estimates are a pilot service: $40 from your measurements, photos and scope, or $55 if we measure as well. We confirm the file imports into your software version before the first order.",
   ],
   [
     "How fast is delivery?",
@@ -18,7 +18,7 @@ const ITEMS: [string, string][] = [
   ],
   [
     "What does it cost?",
-    "Residential reports are $20 each, $18 at 50–99 monthly orders and $15 at 100+ monthly orders. Commercial reports start at $25, depending on square footage and complexity. Exterior wall measurements are custom priced.",
+    "A standard residential PDF report is $15. For an agreed monthly volume it is $14 at 50–99 reports and $13 at 100–249; 250 or more is negotiated. Commercial reports start at $25, quoted by size and complexity. Exterior wall measurements are custom priced.",
   ],
   [
     "Can I try a report first?",

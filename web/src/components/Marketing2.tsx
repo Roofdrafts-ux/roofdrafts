@@ -448,13 +448,13 @@ export function Pricing() {
     {
       name: "Residential",
       icon: "house",
-      desc: "Single & multi-family homes",
-      price: "$20",
+      desc: "Standard PDF measurement report",
+      price: "$15",
       unit: "per report",
       features: [
-        "PDF measurement report",
-        "$18 at 50–99 monthly orders",
-        "$15 at 100+ monthly orders",
+        "$14 at 50–99 reports per month",
+        "$13 at 100–249 reports per month",
+        "250+ per month: negotiated",
         "6–10 hr target turnaround",
       ],
       cta: "Order residential",
@@ -476,16 +476,16 @@ export function Pricing() {
       highlight: false,
     },
     {
-      name: "Xactimate & estimation",
+      name: "ESX, XML & estimates",
       icon: "box",
-      desc: "Drafting, estimates & exterior walls",
-      price: "Custom",
-      unit: "quoted per project",
+      desc: "Sketch files and simple roof estimates",
+      price: "$17",
+      unit: "PDF + ESX or XML",
       features: [
-        "Scope reviewed before quoting",
-        "Uses your authorized software access",
-        "Exterior wall measurements",
-        "Priced on scope and monthly volume",
+        "ESX or XML sketch only: $15",
+        "Second native format: +$5",
+        "Simple roof estimate: from $40 (pilot)",
+        "Exterior walls: custom pricing",
       ],
       cta: "Request a quote",
       highlight: false,
@@ -506,9 +506,9 @@ export function Pricing() {
           <Eyebrow style={{ justifyContent: "center" }}>Pricing</Eyebrow>
           <h2 className="tp-h2">Per-report pricing that steps down with volume.</h2>
           <p className="tp-lede" style={{ margin: "16px auto 0", maxWidth: 540 }}>
-            Residential reports are <b style={{ color: "var(--nj2-fg-1)" }}>$20</b> each and step
-            down to $15 at 100+ monthly orders. Commercial reports start at $25, depending on square
-            footage and complexity.
+            Residential PDF reports are <b style={{ color: "var(--nj2-fg-1)" }}>$15</b> each and
+            step down to $13 at 100–249 reports per month. Commercial reports start at $25, quoted
+            by size and complexity.
           </p>
         </div>
         <div
@@ -626,9 +626,9 @@ export function Pricing() {
             color: "var(--nj2-fg-3)",
           }}
         >
-          <span>50–99 monthly orders · $18</span>
+          <span>volume rates apply to agreed monthly volume</span>
           <span style={{ color: "var(--nj2-fg-4)" }}>/</span>
-          <span>100+ monthly orders · $15</span>
+          <span>dedicated account manager at 51+ orders a month</span>
           <span style={{ color: "var(--nj2-fg-4)" }}>/</span>
           <span>one complimentary residential report</span>
         </div>

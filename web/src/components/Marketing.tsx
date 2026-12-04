@@ -7,6 +7,10 @@ import { Icon, Eyebrow, Reveal } from "./primitives";
 import { RoofPlanHero, RoofPlanCompact } from "./RoofPlan";
 import { RoofPlanFromXml } from "./report/RoofPlanFromXml";
 import { COMMERCIAL_ROOF } from "./report/sampleRoofs";
+// Genuine sample sketches. Imported (not referenced by /public URL) so Next serves them from
+// /_next/static, which the auth proxy does not intercept.
+import sketch1 from "../../public/samples/roof-sketch-1.png";
+import sketch2 from "../../public/samples/roof-sketch-2.png";
 import { computeRoof, commas, MODEL_CROSS_GABLE } from "@/lib/roofcalc";
 import { OrderButton } from "./marketing/OrderModalProvider";
 
@@ -395,8 +399,8 @@ export function Hero({
 /* ───────── SAMPLE SKETCHES — genuine Roofdrafts roof sketches (hero centerpiece) ───────── */
 export function SampleSketches() {
   const items = [
-    { src: "/samples/roof-sketch-1.png", w: 634, h: 456, label: "Residential roof sketch · facets F1–F28" },
-    { src: "/samples/roof-sketch-2.png", w: 833, h: 706, label: "Residential roof sketch · facets F1–F35" },
+    { src: sketch1.src, w: 634, h: 456, label: "Residential roof sketch · facets F1–F28" },
+    { src: sketch2.src, w: 833, h: 706, label: "Residential roof sketch · facets F1–F35" },
   ];
   return (
     <div
@@ -469,7 +473,7 @@ export function TrustBar() {
   const stats: [string, string][] = [
     ["6–10 hr", "target turnaround"],
     ["PDF", "measurement report"],
-    ["From $15", "per report at volume"],
+    ["$15", "residential PDF report"],
     ["1 free", "sample report"],
   ];
   return (
@@ -680,7 +684,7 @@ export function Formats() {
       pitch: "Elevations",
       variant: "wall3d" as const,
       t: "Exterior wall measurements",
-      desc: "Wall dimensions, surface areas and elevation drawings. Xactimate drafting and complete estimation are quoted separately.",
+      desc: "Wall dimensions, surface areas and elevation drawings, quoted by property size and project requirements.",
       items: ["Wall dimensions", "Surface areas", "Custom pricing"],
     },
   ];
@@ -701,7 +705,7 @@ export function Formats() {
           <h2 className="tp-h2">One sketch. Every measurement your team needs.</h2>
           <p className="tp-lede" style={{ margin: "16px auto 0", maxWidth: 560 }}>
             Pick the report; we deliver a detailed roof sketch and the full measurement report as a
-            PDF your team can work from.
+            PDF. The sketch is also available as an ESX or XML file.
           </p>
         </div>
         <div
@@ -723,7 +727,7 @@ export function Formats() {
                       // Genuine Roofdrafts roof sketch.
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
-                        src="/samples/roof-sketch-1.png"
+                        src={sketch1.src}
                         alt="Roofdrafts residential roof sketch with labelled facets"
                         width={634}
                         height={456}
@@ -830,6 +834,7 @@ export function Formats() {
             {(
               [
                 ["file-text", "PDF report"],
+                ["box", "Optional ESX or XML sketch"],
                 ["scan-line", "Detailed roof sketch"],
                 ["layers", "Facet areas & pitch"],
                 ["target", "Line measurements"],
