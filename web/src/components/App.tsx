@@ -6,7 +6,7 @@
 import { OrderModalProvider } from "./marketing/OrderModalProvider";
 import { Nav } from "./marketing/Nav";
 import { FAQ } from "./marketing/FAQ";
-import { Hero, TrustBar, HowItWorks, Formats } from "./Marketing";
+import { Hero, TrustBar, HowItWorks, Formats, ReportDiagrams } from "./Marketing";
 import { SLA, Coverage, Pricing, CTAFooter } from "./Marketing2";
 
 export function App() {
@@ -19,6 +19,7 @@ export function App() {
         <TrustBar />
         <HowItWorks />
         <Formats />
+        <ReportDiagrams />
         <SLA />
         <Coverage />
         <Pricing />

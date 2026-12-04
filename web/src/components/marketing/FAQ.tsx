@@ -18,7 +18,7 @@ const ITEMS: [string, string][] = [
   ],
   [
     "What does it cost?",
-    "A standard residential PDF report is $15. For an agreed monthly volume it is $14 at 50–99 reports and $13 at 100–249; 250 or more is negotiated. Commercial reports start at $25, quoted by size and complexity. Exterior wall measurements are custom priced.",
+    "A standard residential PDF report is $15. For an agreed monthly volume it is $14 at 50–99 reports and $13 at 100–249; 250 or more is negotiated. Commercial reports start at $25, quoted by size and complexity. Exterior wall measurements are custom priced. Rates are open to negotiation: tell us your volume or send a quote you already have.",
   ],
   [
     "Can I try a report first?",

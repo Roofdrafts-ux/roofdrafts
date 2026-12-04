@@ -11,6 +11,10 @@ import { COMMERCIAL_ROOF } from "./report/sampleRoofs";
 // /_next/static, which the auth proxy does not intercept.
 import sketch1 from "../../public/samples/roof-sketch-1.png";
 import sketch2 from "../../public/samples/roof-sketch-2.png";
+import reportLengths from "../../public/samples/report-lengths.png";
+import reportAreas from "../../public/samples/report-areas.png";
+import reportPitch from "../../public/samples/report-pitch.png";
+import reportSketch from "../../public/samples/report-sketch.png";
 import { computeRoof, commas, MODEL_CROSS_GABLE } from "@/lib/roofcalc";
 import { OrderButton } from "./marketing/OrderModalProvider";
 
@@ -465,6 +469,66 @@ export function SampleSketches() {
         ))}
       </div>
     </div>
+  );
+}
+
+/* ───────── REPORT DIAGRAMS — figures from genuine Roofdrafts reports, redrawn for the web ───────── */
+export function ReportDiagrams() {
+  const pages = [
+    { src: reportLengths.src, w: 2000, h: 1900, t: "Length diagram", d: "Ridges, hips, valleys, eaves, rakes and flashing, each colour-coded and dimensioned." },
+    { src: reportAreas.src, w: 2000, h: 1900, t: "Area diagram", d: "Square feet for every facet, with the roof total and squares." },
+    { src: reportPitch.src, w: 2000, h: 1900, t: "Pitch diagram", d: "Pitch for every facet, with low-slope areas called out." },
+  ];
+  return (
+    <section id="report-diagrams" style={{ padding: "92px 28px", scrollMarginTop: 70 }}>
+      <div style={{ maxWidth: "var(--tp-maxw)", margin: "0 auto" }}>
+        <div style={{ textAlign: "center", maxWidth: 680, margin: "0 auto" }}>
+          <Eyebrow style={{ justifyContent: "center" }}>Inside a report</Eyebrow>
+          <h2 className="tp-h2">Lengths, areas and pitch on one roof.</h2>
+          <p className="tp-lede" style={{ margin: "16px auto 0", maxWidth: 560 }}>
+            Three pages from a Roofdrafts measurement report for an 11-facet residential roof.
+          </p>
+        </div>
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(290px, 1fr))",
+            gap: 16,
+            marginTop: 48,
+          }}
+        >
+          {pages.map((p, i) => (
+            <Reveal key={p.t} delay={i * 90}>
+              <figure className="tp-card" style={{ margin: 0, overflow: "hidden", height: "100%", display: "flex", flexDirection: "column" }}>
+                <div style={{ background: "#fff", padding: 14, borderBottom: "1px solid var(--nj2-border-subtle)" }}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={p.src} alt={`${p.t} from a Roofdrafts roof measurement report`} width={p.w} height={p.h} loading="lazy" style={{ display: "block", width: "100%", height: "auto" }} />
+                </div>
+                <figcaption style={{ padding: "18px 22px 22px" }}>
+                  <div style={{ fontWeight: 600, fontSize: 16 }}>{p.t}</div>
+                  <p style={{ margin: "6px 0 0", fontSize: 14, lineHeight: 1.5, color: "var(--nj2-fg-2)" }}>{p.d}</p>
+                </figcaption>
+              </figure>
+            </Reveal>
+          ))}
+        </div>
+        <Reveal delay={120}>
+          <figure className="tp-card" style={{ margin: "16px 0 0", overflow: "hidden" }}>
+            <div style={{ background: "#fff", padding: 14, borderBottom: "1px solid var(--nj2-border-subtle)" }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={reportSketch.src} alt="Dimensioned roof sketch of a gable roof with a front cross gable, facets F1 to F4" width={2000} height={1280} loading="lazy" style={{ display: "block", width: "100%", maxWidth: 760, height: "auto", margin: "0 auto" }} />
+            </div>
+            <figcaption style={{ padding: "18px 22px 22px" }}>
+              <div style={{ fontWeight: 600, fontSize: 16 }}>Roof sketch with dimensions</div>
+              <p style={{ margin: "6px 0 0", fontSize: 14, lineHeight: 1.5, color: "var(--nj2-fg-2)" }}>A simpler gable roof: every facet labelled, with eave, slope and valley dimensions.</p>
+            </figcaption>
+          </figure>
+        </Reveal>
+        <p style={{ margin: "18px 0 0", fontSize: 13, color: "var(--nj2-fg-3)", textAlign: "center" }}>
+          Figures from Roofdrafts measurement reports, redrawn for this page. Property details are not shown.
+        </p>
+      </div>
+    </section>
   );
 }
 

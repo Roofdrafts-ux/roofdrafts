@@ -504,11 +504,11 @@ export function Pricing() {
       <div style={{ maxWidth: "var(--tp-maxw)", margin: "0 auto" }}>
         <div style={{ textAlign: "center", maxWidth: 640, margin: "0 auto" }}>
           <Eyebrow style={{ justifyContent: "center" }}>Pricing</Eyebrow>
-          <h2 className="tp-h2">Per-report pricing that steps down with volume.</h2>
+          <h2 className="tp-h2">Low per-report pricing. And we negotiate.</h2>
           <p className="tp-lede" style={{ margin: "16px auto 0", maxWidth: 540 }}>
-            Residential PDF reports are <b style={{ color: "var(--nj2-fg-1)" }}>$15</b> each and
-            step down to $13 at 100–249 reports per month. Commercial reports start at $25, quoted
-            by size and complexity.
+            Residential PDF reports are <b style={{ color: "var(--nj2-fg-1)" }}>$15</b> each with no
+            subscription, stepping down to $13 with volume. Have a quote from another provider?
+            Send it over and we will do our best to match it.
           </p>
         </div>
         <div
@@ -612,6 +612,46 @@ export function Pricing() {
               </div>
             </Reveal>
           ))}
+        </div>
+        {/* negotiation band */}
+        <div
+          className="tp-card"
+          style={{
+            marginTop: 20,
+            padding: "22px 26px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 20,
+            flexWrap: "wrap",
+            borderColor: "var(--tp-accent)",
+            background: "var(--tp-accent-soft)",
+            boxShadow: "none",
+          }}
+        >
+          <div style={{ flex: "1 1 420px" }}>
+            <div
+              style={{
+                fontFamily: "var(--nj2-font-display)",
+                fontWeight: 600,
+                fontSize: 21,
+                letterSpacing: "-.02em",
+              }}
+            >
+              Our prices are open to negotiation.
+            </div>
+            <div style={{ fontSize: 14, lineHeight: 1.55, color: "var(--nj2-fg-2)", marginTop: 6 }}>
+              Tell us your monthly volume, or send us a quote you already have from another
+              provider. We will work out a rate that fits your business.
+            </div>
+          </div>
+          <a
+            className="nj2-btn nj2-btn-lg tp-btn-accent"
+            href="mailto:niel@roofdrafts.com?subject=Rate%20discussion"
+            style={{ justifyContent: "center" }}
+          >
+            Negotiate a rate
+          </a>
         </div>
         {/* volume tiers + sample offer */}
         <div
