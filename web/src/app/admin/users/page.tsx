@@ -107,7 +107,7 @@ export default async function AdminUsersPage({ searchParams }: {
         <p className="rd-admin-kicker">Customers & finance</p>
         <div className="rd-users-header">
           <div>
-            <h1 className="rd-admin-h1">Users <span className="rd-admin-count">{customers + staff}</span></h1>
+            <h1 className="rd-admin-h1">Users <span className="rd-admin-count">{matchCount}</span></h1>
             <p className="rd-admin-lede">Manage account access and customer engagement. Activity is recorded from the first successful sign-in after tracking starts.</p>
           </div>
           <AddUserForm />

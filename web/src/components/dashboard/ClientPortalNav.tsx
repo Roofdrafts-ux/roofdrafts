@@ -18,13 +18,14 @@ export function ClientPortalNav({active, membership, user}:{
   ];
   return <>
     <a className="rd-client-skip" href="#client-main">Skip to portal content</a>
-    <header className="rd-dash-header rd-client-header" data-theme="dark">
+    <header className="rd-dash-header rd-client-header" data-theme="light">
       <div className="rd-dash-header-inner">
         <Link href="/dashboard" className="rd-dash-brand" aria-label="RoofDrafts client portal">
           <RoofMark size={27}/>
-          <span className="rd-client-wordmark">roof<span>drafts</span><small>Client portal</small></span>
+          <span className="rd-client-wordmark">roof<span>drafts</span></span>
         </Link>
         <div className="rd-client-identity">
+          <span className="rd-client-avatar" aria-hidden="true">{(company?membership.orgName:user)?.trim().charAt(0).toUpperCase()||"R"}</span>
           {company&&<span className="rd-dash-user">{membership.orgName}</span>}
           {!company&&user&&<span className="rd-dash-user">{user}</span>}
           <SignOutButton />
