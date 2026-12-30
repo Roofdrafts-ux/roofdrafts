@@ -11,7 +11,7 @@ import { prisma } from "@/lib/prisma";
  */
 export async function POST(req: NextRequest) {
   const session = await auth();
-  if(session?.user && ["VENDOR","QC_REVIEWER"].includes(session.user.role)) return NextResponse.json({error:"Forbidden"},{status:403});
+  if(session?.user && session.user.role!=="CUSTOMER") return NextResponse.json({error:"Use a customer account for this action."},{status:403});
   if (!session?.user) {
     return NextResponse.json({ error: "Unauthenticated" }, { status: 401 });
   }
@@ -22,9 +22,12 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Missing orderId." }, { status: 400 });
   }
 
-  const order = await prisma.order.findUnique({ where: { id: orderId }, include: { organization: { select: { type: true } } } });
+  const order = await prisma.order.findUnique({ where: { id: orderId }, include: { organization: { select: { type: true } }, user: { select: { isTestAccount: true } } } });
   if (!order || order.userId !== session.user.id) {
     return NextResponse.json({ error: "Order not found." }, { status: 404 });
+  }
+  if (order.user.isTestAccount && !process.env.STRIPE_SECRET_KEY?.includes("_test_")) {
+    return NextResponse.json({error:"Live payment processing is disabled for internal test accounts."},{status:403});
   }
   if (order.invoiceId || order.organization?.type === "COMPANY") {
     return NextResponse.json({ error: "Company orders are billed by invoice, not at checkout." }, { status: 409 });

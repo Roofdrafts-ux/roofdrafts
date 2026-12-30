@@ -4,12 +4,21 @@
  * in API routes. Role-based route protection lives in authConfig.authorized().
  */
 import NextAuth from "next-auth";
+import type { NextFetchEvent, NextRequest } from "next/server";
 import { authConfig } from "@/lib/auth.config";
 
 const { auth } = NextAuth(authConfig);
 
-// A proxy file must export a single function as the default export (or named `proxy`).
-export default auth;
+// The route handler owns the session cookie. Edge auth validates it and applies
+// the existing route policy, but must not re-issue or clear the Node session.
+// Netlify was rotating a valid vendor JWT on /go, then clearing it on /estimator.
+const authorizeRequest = auth as unknown as (request: NextRequest, event: NextFetchEvent) => Promise<Response>;
+
+export default async function proxy(request: NextRequest, event: NextFetchEvent) {
+  const response = await authorizeRequest(request, event);
+  response.headers.delete("set-cookie");
+  return response;
+}
 
 export const config = {
   // /api is excluded at the matcher level: handlers enforce their own auth

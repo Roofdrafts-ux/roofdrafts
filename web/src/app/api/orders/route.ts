@@ -30,7 +30,7 @@ export async function GET() {
 /** POST /api/orders — create a new order for the signed-in user. */
 export async function POST(req: NextRequest) {
   const session = await auth();
-  if(session?.user && ["VENDOR","QC_REVIEWER"].includes(session.user.role)) return NextResponse.json({error:"Forbidden"},{status:403});
+  if(session?.user && session.user.role!=="CUSTOMER") return NextResponse.json({error:"Use a customer account for this action."},{status:403});
   if (!session?.user) {
     return NextResponse.json({ error: "Unauthenticated" }, { status: 401 });
   }

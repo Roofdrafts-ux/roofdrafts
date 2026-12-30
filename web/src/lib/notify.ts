@@ -7,6 +7,7 @@ import { TURNAROUND_LABEL } from "./pricing";
 import { escapeHtml } from "./chat";
 import { rateLimit } from "./rate-limit";
 import type { OrderEmailEvent } from "./email/types";
+import { isReservedTestEmail } from "@/lib/test-account";
 import { ORDER_STAFF_ALERT, staffAlertOutcome, type StaffAlertStatus } from "./staff-alert-status";
 
 async function recordStaffAlert(orderIds: string[], status: StaffAlertStatus) {
@@ -32,9 +33,9 @@ export async function notifyForOrder(orderId: string, event: OrderEmailEvent): P
 
     const order = await prisma.order.findUnique({
       where: { id: orderId },
-      include: { user: { select: { email: true, name: true } } },
+      include: { user: { select: { email: true, name: true, isTestAccount: true } } },
     });
-    if (!order?.user?.email) return;
+    if (!order?.user?.email || order.user.isTestAccount || isReservedTestEmail(order.user.email)) return;
 
     const res = await notifyOrderEvent(event, {
       toEmail: order.user.email,
@@ -58,6 +59,12 @@ export async function notifyForOrder(orderId: string, event: OrderEmailEvent): P
  */
 export async function alertNewOrder(orderId: string): Promise<void> {
   try {
+    const order = await prisma.order.findUnique({
+      where: { id: orderId },
+      include: { user: { select: { email: true, name: true, isTestAccount: true } } },
+    });
+    if (!order || order.user?.isTestAccount || (order.user?.email && isReservedTestEmail(order.user.email))) return;
+
     let recipients = await getEmails("order_alert_emails");
     if (recipients.length === 0) recipients = await getEmails("lead_alert_emails");
     if (recipients.length === 0) return recordStaffAlert([orderId],"no_recipient");
@@ -69,12 +76,6 @@ export async function alertNewOrder(orderId: string): Promise<void> {
       console.warn("[notify] new-order alert cap reached — suppressing staff email");
       return recordStaffAlert([orderId],"throttled");
     }
-
-    const order = await prisma.order.findUnique({
-      where: { id: orderId },
-      include: { user: { select: { email: true, name: true } } },
-    });
-    if (!order) return;
 
     const who = order.user?.name || order.user?.email || "A customer";
     const price = order.priceUsd != null ? `$${(order.priceUsd / 100).toFixed(2)}` : "—";
@@ -102,6 +103,11 @@ export async function alertNewOrder(orderId: string): Promise<void> {
 /** One staff alert and one customer receipt per committed batch, never on replay. */
 export async function alertBulkOrders(displayIds: string[], customer: string, email: string | null, orderIds: string[]): Promise<void> {
   try {
+    if (email && isReservedTestEmail(email)) return;
+    const first = orderIds.length ? await prisma.order.findUnique({
+      where: { id: orderIds[0] }, select: { user: { select: { isTestAccount: true } } },
+    }) : null;
+    if (!first || first.user.isTestAccount) return;
     let staff = await getEmails("order_alert_emails");
     if (!staff.length) staff = await getEmails("lead_alert_emails");
     const wantsReceipt = !!email && await getBool("order_emails_enabled");
