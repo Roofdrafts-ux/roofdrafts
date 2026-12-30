@@ -64,21 +64,22 @@ export default async function AdminDashboardPage() {
     <div className="rd-admin">
       <AdminNav active="overview" user={session.user.name ?? session.user.email} />
 
-      <main className="rd-admin-main">
-        <h1 className="rd-admin-h1">Overview</h1>
-        <p className="rd-admin-lede">
-          The business at a glance — pipeline health, money, and anything about to miss the
-          turnaround promise.
-        </p>
+      <main className="rd-admin-main" id="admin-content" tabIndex={-1}>
+        <p className="rd-admin-kicker">Operations</p>
+        <div className="rd-admin-pagehead">
+          <div><h1 className="rd-admin-h1">Overview</h1>
+            <p className="rd-admin-lede">Track roof reports, team workload and customer requests.</p></div>
+          <Link href="/admin/orders" className="nj2-btn nj2-btn-brand rd-order-shortcut">Open order queue</Link>
+        </div>
 
         {needsAttention && (
-          <div className="rd-attn">
-            <p className="rd-attn-title">Needs attention</p>
+          <section className="rd-attn" aria-labelledby="rd-needs-attention">
+            <h2 className="rd-attn-title" id="rd-needs-attention">Needs attention</h2>
             {overdue.map((o) => (
               <div className="rd-attn-row" key={o.id}>
                 <span className="rd-mono">{o.displayId}</span>
                 <span>past its SLA ({o.slaDueAt ? relTime(o.slaDueAt, now) : ""}) — {o.address}</span>
-                <Link href="/admin/orders">assign or update</Link>
+                <Link href={`/admin/orders?q=${encodeURIComponent(o.displayId)}`}>View order</Link>
               </div>
             ))}
             {unreadChats > 0 && (
@@ -94,10 +95,10 @@ export default async function AdminDashboardPage() {
                 <span>
                   {unassigned} active order{unassigned > 1 ? "s" : ""} with no estimator assigned
                 </span>
-                <Link href="/admin/orders">assign now</Link>
+                <Link href="/admin/orders?unassigned=1">View unassigned</Link>
               </div>
             )}
-          </div>
+          </section>
         )}
 
         {/* KPI tiles */}
@@ -113,9 +114,9 @@ export default async function AdminDashboardPage() {
           <Kpi
             href="/admin/billing"
             ico="revenue"
-            label="Revenue collected"
+            label="Paid order value"
             value={fmtUsd(paidUsd)}
-            sub={<><b>{fmtUsd(outstandingUsd)}</b> outstanding</>}
+            sub={<><b>{fmtUsd(outstandingUsd)}</b> in unpaid orders</>}
             icon={<IcoRevenue />}
           />
           <Kpi
@@ -185,7 +186,7 @@ export default async function AdminDashboardPage() {
               </p>
             </div>
           ) : (
-            <table className="rd-admin-table">
+            <div className="rd-table-scroll" aria-label="Recent orders" role="region" tabIndex={0}><table className="rd-admin-table">
               <thead>
                 <tr>
                   <th>Report</th>
@@ -228,7 +229,7 @@ export default async function AdminDashboardPage() {
                   );
                 })}
               </tbody>
-            </table>
+            </table></div>
           )}
         </section>
       </main>

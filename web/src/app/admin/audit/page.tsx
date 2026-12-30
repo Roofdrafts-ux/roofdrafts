@@ -22,12 +22,13 @@ export default async function AdminAuditPage() {
     <div className="rd-admin">
       <AdminNav active="audit" user={session.user.name ?? session.user.email} />
 
-      <main className="rd-admin-main">
+      <main className="rd-admin-main" id="admin-content" tabIndex={-1}>
+        <p className="rd-admin-kicker">Administration</p>
         <h1 className="rd-admin-h1">Audit log</h1>
         {logs.length === 0 ? (
           <p className="rd-admin-empty">No activity recorded yet.</p>
         ) : (
-          <table className="rd-admin-table">
+          <div className="rd-table-scroll" aria-label="Staff audit events" role="region" tabIndex={0}><table className="rd-admin-table">
             <thead>
               <tr>
                 <th>When</th>
@@ -50,7 +51,7 @@ export default async function AdminAuditPage() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         )}
       </main>
     </div>

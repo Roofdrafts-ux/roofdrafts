@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { getPrice, formatUsd, REPORT_PRICES } from "@/lib/pricing";
 import { isCovered, COVERAGE } from "@/lib/coverage";
+import { checkBulkRows, EMPTY_BULK_ROW } from "@/lib/bulk-orders";
 import {
   normalizeReportType,
   normalizeTurnaround,
@@ -19,9 +20,14 @@ describe("pricing", () => {
     expect(getPrice("nonsense", "whenever")).toBe(REPORT_PRICES.residential_standard);
   });
 
-  it("rush costs more than standard for the same type", () => {
-    expect(getPrice("residential", "rush")).toBeGreaterThan(getPrice("residential", "standard"));
-  });
+  it.each(["residential", "commercial", "3d-esx"])(
+    "keeps legacy rush and bulk orders at the %s standard price",
+    (reportType) => {
+      const standardPrice = getPrice(reportType, "standard");
+      expect(getPrice(reportType, "rush")).toBe(standardPrice);
+      expect(getPrice(reportType, "bulk")).toBe(standardPrice);
+    },
+  );
 
   it("formatUsd renders cents as dollars", () => {
     expect(formatUsd(3500)).toBe("$35.00");
@@ -36,15 +42,28 @@ describe("coverage", () => {
     expect(isCovered(" nc ")).toBe(true);
   });
 
-  it("rejects unserviced states", () => {
-    expect(isCovered("AK")).toBe(false);
-    expect(isCovered("")).toBe(false);
+  it("covers all 50 states and DC exactly once", () => {
+    expect(COVERAGE).toHaveLength(51);
+    expect(new Set(COVERAGE.map((r) => r.code)).size).toBe(51);
+    for (const code of ["AK", "HI", "TN", "AZ", "DC"]) expect(isCovered(code)).toBe(true);
   });
 
-  it("every coverage region has a valid imagery tier", () => {
-    for (const r of COVERAGE) {
-      expect(["premium", "standard"]).toContain(r.imageryTier);
+  it("covers every state that bulk ordering accepts", () => {
+    for (const { code } of COVERAGE) {
+      const row = { ...EMPTY_BULK_ROW, address: "1 Main St", city: "Town", state: code, zip: "12345" };
+      expect(checkBulkRows([row]).valid, code).toBe(true);
     }
+  });
+
+  it("rejects territories and invalid codes", () => {
+    for (const code of ["PR", "GU", "ZZ", ""]) expect(isCovered(code)).toBe(false);
+  });
+
+  it("shows an imagery tier only where one was assessed", () => {
+    for (const r of COVERAGE) {
+      expect(["premium", "standard", undefined]).toContain(r.imageryTier);
+    }
+    expect(COVERAGE.find((r) => r.code === "AK")?.imageryTier).toBeUndefined();
   });
 });
 

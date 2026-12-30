@@ -24,9 +24,9 @@ export async function POST(req: NextRequest) {
   let event: Stripe.Event;
   try {
     event = stripe.webhooks.constructEvent(raw, sig, secret);
-  } catch (e) {
+  } catch {
     return NextResponse.json(
-      { error: `Signature verification failed: ${(e as Error).message}` },
+      { error: "Signature verification failed." },
       { status: 400 }
     );
   }
@@ -35,18 +35,31 @@ export async function POST(req: NextRequest) {
     const intent = event.data.object as Stripe.PaymentIntent;
     const orderId = intent.metadata?.orderId;
     if (orderId) {
-      const order = await prisma.order.findUnique({ where: { id: orderId } });
-      // Idempotent: only act if not already paid.
-      if (order && order.paymentStatus !== "PAID") {
-        await prisma.order.update({
-          where: { id: orderId },
-          data: {
-            paymentStatus: "PAID",
-            paidAt: new Date(),
-            stripePaymentIntentId: intent.id,
-          },
-        });
+      if (intent.currency !== "usd" || !Number.isSafeInteger(intent.amount_received) ||
+          intent.amount_received <= 0 || intent.amount_received !== intent.amount) {
+        return NextResponse.json({ error: "Payment requires reconciliation." }, { status: 409 });
+      }
+      // A single conditional transition prevents concurrent deliveries from notifying twice.
+      const match = {
+        id: orderId, stripePaymentIntentId: intent.id, priceUsd: intent.amount_received,
+      };
+      const updated = await prisma.order.updateMany({
+        where: {
+          ...match, paymentStatus: "UNPAID", status: { not: "CANCELLED" }, invoiceId: null,
+          OR: [{ organizationId: null }, { organization: { type: "INDIVIDUAL" } }],
+        },
+        data: { paymentStatus: "PAID", paidAt: new Date() },
+      });
+      if (updated.count === 1) {
         await notifyForOrder(orderId, "payment_received");
+      } else {
+        const prior = await prisma.order.findFirst({
+          where: { ...match, paymentStatus: { in: ["PAID", "REFUNDED"] } },
+          select: { id: true },
+        });
+        if (!prior) {
+          return NextResponse.json({ error: "Payment requires reconciliation." }, { status: 409 });
+        }
       }
     }
   }

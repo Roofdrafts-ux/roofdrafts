@@ -11,7 +11,7 @@ export async function GET() {
   const [user, orders, memberships, consents, chatThreads] = await Promise.all([
     prisma.user.findUnique({
       where: { id: userId },
-      select: { id: true, email: true, name: true, role: true, accountType: true, companyName: true, monthlyVolume: true, createdAt: true },
+      select: { id: true, email: true, name: true, role: true, accountType: true, companyName: true, monthlyVolume: true, createdAt: true, lastLoginAt: true, loginCount: true, marketingEmailOptIn: true, marketingEmailConsentAt: true },
     }),
     prisma.order.findMany({
       where: { userId },

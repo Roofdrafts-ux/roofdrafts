@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { writeAudit, ipFromHeaders } from "@/lib/audit";
 import type { Role } from "@/generated/prisma/enums";
 
-const VALID: Role[] = ["CUSTOMER", "ESTIMATOR", "ADMIN"];
+const VALID: Role[] = ["CUSTOMER", "ESTIMATOR", "VENDOR", "QC_REVIEWER", "ADMIN"];
 
 /** PATCH /api/admin/users/:userId/role — admin changes a user's role. */
 export async function PATCH(

@@ -45,9 +45,10 @@ export const authConfig: NextAuthConfig = {
       // Root-level metadata files (app/icon.svg, app/apple-icon.tsx, robots.ts,
       // sitemap.ts) are fetched by browsers/crawlers without a session.
       // Note: Next serves the apple icon at /apple-icon (no extension).
-      const PUBLIC_FILES = ["/favicon.ico", "/icon.svg", "/apple-icon", "/apple-icon.png", "/opengraph-image", "/robots.txt", "/sitemap.xml"];
+      const PUBLIC_FILES = ["/favicon.ico", "/icon.svg", "/apple-icon", "/apple-icon.png", "/opengraph-image", "/robots.txt", "/sitemap.xml", "/roofdrafts-order-template.csv", "/assets/roofdrafts-mark.svg"];
+      const isPublicTool = pathname === "/tools" || pathname.startsWith("/tools/");
       const isPublic =
-        pathname === "/" ||
+        pathname === "/" || pathname === "/order-multiple" || isPublicTool ||
         PUBLIC.some((p) => pathname === p || pathname.startsWith(p + "/")) ||
         PUBLIC_FILES.includes(pathname) ||
         pathname.startsWith("/_next");
@@ -58,7 +59,7 @@ export const authConfig: NextAuthConfig = {
       const role = (auth?.user as { role?: string })?.role ?? "CUSTOMER";
 
       if (pathname.startsWith("/admin") && role !== "ADMIN") return false;
-      if (pathname.startsWith("/estimator") && role !== "ESTIMATOR" && role !== "ADMIN") return false;
+      if (pathname.startsWith("/estimator") && role !== "ESTIMATOR" && role !== "VENDOR" && role !== "ADMIN") return false;
 
       return true;
     },

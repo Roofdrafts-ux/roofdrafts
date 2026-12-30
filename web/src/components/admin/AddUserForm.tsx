@@ -10,6 +10,7 @@ export function AddUserForm() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [role, setRole] = useState("ESTIMATOR");
+  const [isTestAccount, setIsTestAccount] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<{ email: string; tempPassword: string; emailed: boolean } | null>(null);
@@ -22,7 +23,7 @@ export function AddUserForm() {
       const res = await fetch("/api/admin/users", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: name.trim() || undefined, email: email.trim(), role }),
+        body: JSON.stringify({ name: name.trim() || undefined, email: email.trim(), role, isTestAccount }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -31,7 +32,7 @@ export function AddUserForm() {
       }
       const d = data as { user: { email: string }; tempPassword: string; emailed: boolean };
       setDone({ email: d.user.email, tempPassword: d.tempPassword, emailed: d.emailed });
-      setName(""); setEmail(""); setRole("ESTIMATOR");
+      setName(""); setEmail(""); setRole("ESTIMATOR"); setIsTestAccount(false);
       router.refresh();
     } catch {
       setError("Network error — try again.");
@@ -62,7 +63,7 @@ export function AddUserForm() {
   if (!open) {
     return (
       <button type="button" className="rd-adduser-cta" onClick={() => setOpen(true)}>
-        + Add team member
+        + Add account
       </button>
     );
   }
@@ -92,9 +93,12 @@ export function AddUserForm() {
         aria-label="Role"
       >
         <option value="ESTIMATOR">Estimator</option>
+        <option value="VENDOR">Vendor</option>
+        <option value="QC_REVIEWER">QC reviewer</option>
         <option value="ADMIN">Admin</option>
         <option value="CUSTOMER">Customer</option>
       </select>
+      <label className="rd-user-checkbox"><input type="checkbox" checked={isTestAccount} onChange={(e) => setIsTestAccount(e.target.checked)} /> Internal test account</label>
       <button type="submit" className="rd-adduser-submit" disabled={busy || !email.trim()}>
         {busy ? "Creating…" : "Create account"}
       </button>

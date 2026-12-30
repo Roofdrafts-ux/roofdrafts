@@ -8,6 +8,7 @@ import { Nav } from "./marketing/Nav";
 import { FAQ } from "./marketing/FAQ";
 import { Hero, TrustBar, HowItWorks, Formats, ReportDiagrams } from "./Marketing";
 import { SLA, Coverage, Pricing, CTAFooter } from "./Marketing2";
+import { RoofToolsFeature } from "./marketing/RoofToolsFeature";
 
 export function App() {
   return (
@@ -20,6 +21,7 @@ export function App() {
         <HowItWorks />
         <Formats />
         <ReportDiagrams />
+        <RoofToolsFeature />
         <SLA />
         <Coverage />
         <Pricing />

@@ -26,9 +26,9 @@ export function AiDraftButton({ orderId, hasModel }: { orderId: string; hasModel
         className="nj2-btn nj2-btn-secondary nj2-btn-sm"
         onClick={draft}
         disabled={busy}
-        title={hasModel ? "Re-run the AI draft (overwrites the current model)" : "Auto-measure this roof"}
+        title={hasModel ? "Replace the working model with sample geometry in development only" : "Sample geometry is available only in development"}
       >
-        {busy ? "Drafting…" : hasModel ? "Re-draft with AI" : "✨ AI-draft roof"}
+        {busy ? "Drafting…" : hasModel ? "Replace with sample draft" : "Sample draft (development only)"}
       </button>
       {err && <span className="rd-status-err">{err}</span>}
     </span>

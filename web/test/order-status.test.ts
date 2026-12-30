@@ -1,8 +1,9 @@
 import { describe, it, expect } from "vitest";
 import { validateTransition, ALLOWED_TRANSITIONS } from "@/lib/order-status";
 
-const ctx = (over: Partial<{ hasModel: boolean; isMock: boolean; aiDrafted: boolean }> = {}) => ({
+const ctx = (over: Partial<{ hasModel: boolean; isMock: boolean; hasPdf: boolean; aiDrafted: boolean }> = {}) => ({
   hasModel: true,
+  hasPdf: true,
   isMock: false,
   aiDrafted: false,
   ...over,
@@ -37,6 +38,10 @@ describe("order status state machine", () => {
 
   it("allows delivery of a real (non-mock) model", () => {
     expect(validateTransition("QA_REVIEW", "DELIVERED", ctx({ isMock: false })).ok).toBe(true);
+  });
+
+  it("does not mark a report delivered when no PDF was prepared", () => {
+    expect(validateTransition("QA_REVIEW","DELIVERED",ctx({hasPdf:false})).error).toMatch(/prepare the PDF/);
   });
 
   // AI-assisted measurement: unverified drafts cannot advance.

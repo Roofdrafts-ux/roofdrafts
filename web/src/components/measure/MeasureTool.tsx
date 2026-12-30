@@ -114,6 +114,8 @@ export function MeasureTool({
   const [previewMode, setPreviewMode] = useState<"paper" | "blueprint">("blueprint");
   const [showImagery, setShowImagery] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [manualReference,setManualReference]=useState("");
+  const [manualAuthorized,setManualAuthorized]=useState(false);
   const [saveMsg, setSaveMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   const svgRef = useRef<SVGSVGElement | null>(null);
@@ -144,6 +146,8 @@ export function MeasureTool({
   /* ---------- load imagery ---------- */
   const loadScene = useCallback(async (addr: string) => {
     if (!addr.trim()) return;
+    if(orderId&&process.env.NODE_ENV==="production"){setScene(null);return;}
+    setManualAuthorized(false);
     setLoading(true);
     try {
       const s = await getImageryProvider().fetchScene(addr);
@@ -151,7 +155,7 @@ export function MeasureTool({
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [orderId]);
   useEffect(() => {
     loadScene(address);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -230,6 +234,7 @@ export function MeasureTool({
     setModel(cloneModel(t.model));
     setFrame(frameOf(t.model));
     setSel(null);
+    setManualAuthorized(false);
   };
   const refit = () => setFrame(frameOf(model));
 
@@ -255,13 +260,15 @@ export function MeasureTool({
           })),
           modelData: model,
           // Mock imagery → model is mock and must never be delivered as real.
-          isMock: scene?.isMock ?? true,
+          isMock: !manualAuthorized || manualReference.trim().length<8,
+          sourceReference:manualReference,
+          sourceAuthorized:manualAuthorized,
         }),
       });
       if (res.ok) {
         setSaveMsg({
           ok: true,
-          text: scene?.isMock
+          text: !manualAuthorized || manualReference.trim().length<8
             ? "Saved — flagged MOCK (cannot be delivered)."
             : "Saved to order.",
         });
@@ -274,7 +281,7 @@ export function MeasureTool({
     } finally {
       setSaving(false);
     }
-  }, [orderId, m, model, scene]);
+  }, [orderId, m, model, manualAuthorized, manualReference]);
 
   const pal = LINE_PALETTE.paper;
 
@@ -464,11 +471,17 @@ export function MeasureTool({
             setEdgeType={setEdgeType}
           />
           <Measurements m={m} />
+          {orderId && <div className="tp-card" style={{padding:16}}>
+            <PanelTitle>Authorized manual measurement source</PanelTitle>
+            <label htmlFor="manual-source">Survey, licensed imagery or verified drawing reference</label>
+            <input id="manual-source" value={manualReference} maxLength={500} onChange={e=>{setManualReference(e.target.value);setManualAuthorized(false)}} className="rd-input" style={{width:"100%",margin:"8px 0"}} placeholder="Source record or document ID"/>
+            <label><input type="checkbox" checked={manualAuthorized} onChange={e=>{setManualAuthorized(e.target.checked);if(e.target.checked){setScene(null);setShowImagery(false)}}}/> I confirm this model was independently drafted from the authorized source, with no sample or restricted-source geometry retained.</label>
+          </div>}
           {orderId && (
             <SaveBar
               saving={saving}
               saveMsg={saveMsg}
-              isMock={scene?.isMock ?? true}
+              isMock={!manualAuthorized||manualReference.trim().length<8}
               displayId={orderDisplayId}
               onSave={saveModel}
             />
@@ -890,7 +903,7 @@ function SaveBar({
           }}
         >
           <Icon name="alert-circle" size={14} />
-          Mock imagery — this model saves with isMock=true and is blocked from delivery.
+          No authorized manual source confirmed. Sample geometry cannot be saved in production or delivered.
         </div>
       )}
       <button

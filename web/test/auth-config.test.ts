@@ -18,6 +18,8 @@ describe("proxy authorized() route protection", () => {
     it.each([
       "/",
       "/auth/signin",
+      "/order-multiple",
+      "/roofdrafts-order-template.csv",
       "/auth/signup",
       "/legal/privacy",
       "/legal/terms",
@@ -56,7 +58,7 @@ describe("proxy authorized() route protection", () => {
   });
 
   describe("protected routes without a session", () => {
-    it.each(["/dashboard", "/dashboard/billing", "/admin", "/estimator", "/measure", "/go"])(
+    it.each(["/order-multiple/private", "/dashboard", "/dashboard/billing", "/admin", "/estimator", "/measure", "/go"])(
       "blocks %s (proxy redirects to signin)",
       (path) => {
         expect(authorized(path, null)).toBe(false);

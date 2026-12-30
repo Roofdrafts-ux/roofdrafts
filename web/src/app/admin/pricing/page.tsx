@@ -23,12 +23,13 @@ export default async function AdminPricingPage() {
     <div className="rd-admin">
       <AdminNav active="pricing" user={session.user.name ?? session.user.email} />
 
-      <main className="rd-admin-main">
+      <main className="rd-admin-main" id="admin-content" tabIndex={-1}>
+        <p className="rd-admin-kicker">Administration</p>
         <h1 className="rd-admin-h1">Pricing &amp; coverage</h1>
 
         <section className="rd-admin-section">
           <h2 className="rd-admin-h2">Price matrix</h2>
-          <table className="rd-admin-table">
+          <div className="rd-table-scroll" aria-label="Price matrix" role="region" tabIndex={0}><div className="rd-table-scroll" aria-label="Coverage" role="region" tabIndex={0}><table className="rd-admin-table">
             <thead>
               <tr>
                 <th>Report type</th>
@@ -52,7 +53,7 @@ export default async function AdminPricingPage() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div></div>
           <p className="rd-admin-note">
             Bulk is a per-property unit price for 10+ properties. Defined in
             <code> src/lib/pricing.ts</code> — edit there to change tiers.
@@ -75,9 +76,11 @@ export default async function AdminPricingPage() {
                   <td style={{ fontWeight: 600 }}>{r.name}</td>
                   <td className="rd-mono">{r.code}</td>
                   <td>
-                    <span className={`rd-badge rd-badge-${r.imageryTier === "premium" ? "success" : "info"}`}>
-                      {r.imageryTier}
-                    </span>
+                    {r.imageryTier ? (
+                      <span className={`rd-badge rd-badge-${r.imageryTier === "premium" ? "success" : "info"}`}>
+                        {r.imageryTier}
+                      </span>
+                    ) : "Not checked"}
                   </td>
                 </tr>
               ))}

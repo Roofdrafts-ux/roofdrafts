@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSessionWithRole } from "@/lib/rbac";
 import { prisma } from "@/lib/prisma";
-import { setInvoiceStatus } from "@/lib/billing";
+import { setInvoiceStatus, MonthlyInvoiceError } from "@/lib/billing";
 import { getEmailer } from "@/lib/email";
 import { writeAudit, ipFromHeaders } from "@/lib/audit";
 import type { InvoiceStatus } from "@/generated/prisma/enums";
@@ -31,8 +31,13 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     return NextResponse.json({ error: `Cannot move an invoice from ${current.status} to ${status}.` }, { status: 422 });
   }
 
-  const invoice = await setInvoiceStatus(id, status);
-  if (!invoice) return NextResponse.json({ error: "Invoice not found." }, { status: 404 });
+  let invoice;
+  try { invoice = await setInvoiceStatus(id, status, current.status); }
+  catch (error) {
+    if (!(error instanceof MonthlyInvoiceError)) throw error;
+    return NextResponse.json({error:"An order on this draft is no longer billable. Review it before issuing the invoice."},{status:409});
+  }
+  if (!invoice) return NextResponse.json({ error: "Invoice changed. Refresh and try again." }, { status: 409 });
 
   // On SEND, notify the org's owner (best-effort).
   if (status === "SENT") {

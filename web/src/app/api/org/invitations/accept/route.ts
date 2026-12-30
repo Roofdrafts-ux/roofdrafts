@@ -6,6 +6,7 @@ import { writeAudit, ipFromHeaders } from "@/lib/audit";
 /** POST /api/org/invitations/accept  body: { token } — the invited user joins the org. */
 export async function POST(req: NextRequest) {
   const session = await auth();
+  if(session?.user && ["VENDOR","QC_REVIEWER"].includes(session.user.role)) return NextResponse.json({error:"Forbidden"},{status:403});
   if (!session?.user) return NextResponse.json({ error: "Unauthenticated" }, { status: 401 });
 
   const token = String((await req.json().catch(() => ({})))?.token ?? "");

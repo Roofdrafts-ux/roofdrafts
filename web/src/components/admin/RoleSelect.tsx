@@ -3,16 +3,18 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Role } from "@/generated/prisma/enums";
 
-const ROLES: Role[] = ["CUSTOMER", "ESTIMATOR", "ADMIN"];
+const ROLES: Role[] = ["CUSTOMER", "ESTIMATOR", "VENDOR", "QC_REVIEWER", "ADMIN"];
 
 export function RoleSelect({
   userId,
   role,
   self,
+  label,
 }: {
   userId: string;
   role: Role;
   self: boolean;
+  label?: string;
 }) {
   const router = useRouter();
   const [value, setValue] = useState<Role>(role);
@@ -48,13 +50,14 @@ export function RoleSelect({
       <select
         className="rd-role-dropdown"
         value={value}
-        disabled={busy}
+        disabled={busy || self}
+        aria-label={label ? `Role for ${label}` : "Account role"}
         onChange={(e) => change(e.target.value as Role)}
         title={self ? "You cannot remove your own admin role" : ""}
       >
         {ROLES.map((r) => (
           <option key={r} value={r}>
-            {r.charAt(0) + r.slice(1).toLowerCase()}
+            {r === "QC_REVIEWER" ? "QC reviewer" : r === "ESTIMATOR" ? "Employee" : r.charAt(0) + r.slice(1).toLowerCase()}
           </option>
         ))}
       </select>

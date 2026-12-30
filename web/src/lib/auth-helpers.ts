@@ -16,7 +16,7 @@ export async function requireAuth() {
 export async function requireRole(role: Role) {
   const session = await requireAuth();
   const hierarchy: Role[] = ["CUSTOMER", "ESTIMATOR", "ADMIN"];
-  if (hierarchy.indexOf(session.user.role) < hierarchy.indexOf(role)) {
+  if (hierarchy.indexOf(session.user.role) < 0 || hierarchy.indexOf(role) < 0 || hierarchy.indexOf(session.user.role) < hierarchy.indexOf(role)) {
     redirect("/unauthorized");
   }
   return session;

@@ -14,6 +14,7 @@ async function ownerCount(orgId: string): Promise<number> {
 /** PATCH /api/org/members/:memberId — change a member's role (OWNER only). */
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ memberId: string }> }) {
   const session = await auth();
+  if(session?.user && ["VENDOR","QC_REVIEWER"].includes(session.user.role)) return NextResponse.json({error:"Forbidden"},{status:403});
   if (!session?.user) return NextResponse.json({ error: "Unauthenticated" }, { status: 401 });
   const me = await getCurrentMembership(session.user.id);
   if (!me || me.role !== "OWNER") return NextResponse.json({ error: "Only owners can change roles." }, { status: 403 });
@@ -42,6 +43,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ me
 /** DELETE /api/org/members/:memberId — remove a member (admin+; owners only by owners). */
 export async function DELETE(req: NextRequest, { params }: { params: Promise<{ memberId: string }> }) {
   const session = await auth();
+  if(session?.user && ["VENDOR","QC_REVIEWER"].includes(session.user.role)) return NextResponse.json({error:"Forbidden"},{status:403});
   if (!session?.user) return NextResponse.json({ error: "Unauthenticated" }, { status: 401 });
   const me = await getCurrentMembership(session.user.id);
   if (!me || !orgAtLeast(me.role, "ADMIN")) return NextResponse.json({ error: "Forbidden" }, { status: 403 });

@@ -24,6 +24,8 @@ export interface RoofReportData {
   isMock: boolean;
   /** Optional LLM-generated written summary. */
   summary?: string | null;
+  revisionNumber?: number;
+  reportNotice?: "WORKING_DRAFT" | "RETROSPECTIVE";
 }
 
 export type DeliverableKind = "PDF" | "XACTIMATE_ESX" | "XML";

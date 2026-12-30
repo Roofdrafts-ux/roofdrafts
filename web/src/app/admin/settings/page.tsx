@@ -22,14 +22,14 @@ export default async function AdminSettingsPage() {
   }));
 
   return (
-    <div className="rd-admin">
+    <div className="rd-admin rd-admin-settings">
       <AdminNav active="settings" user={session.user.name ?? session.user.email} />
 
-      <main className="rd-admin-main">
+      <main className="rd-admin-main" id="admin-content" tabIndex={-1}>
+        <p className="rd-admin-kicker">Administration</p>
         <h1 className="rd-admin-h1">Settings</h1>
         <p className="rd-admin-empty" style={{ marginTop: -8, marginBottom: 24 }}>
-          Business configuration you control directly. Secrets (API keys, DB) stay in environment
-          variables and are never editable here.
+          Choose who gets staff alerts and which updates go to customers.
         </p>
         <SettingsForm fields={fields} values={values} />
       </main>

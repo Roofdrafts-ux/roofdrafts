@@ -3,7 +3,6 @@ import { getSessionWithRole } from "@/lib/rbac";
 import { prisma } from "@/lib/prisma";
 import { getRoofExtractor } from "@/lib/roof-extraction";
 import { computeRoof } from "@/lib/roofcalc";
-import { generateReportSummary } from "@/lib/report-summary";
 
 /**
  * POST /api/orders/:orderId/ai-draft
@@ -27,6 +26,15 @@ export async function POST(
     return NextResponse.json({ error: "Order not found." }, { status: 404 });
   }
 
+  if(order.assignedEstimatorId!==session.user.id&&session.user.role!=="ADMIN"){
+    return NextResponse.json({error:"This order is assigned to another drafter."},{status:403});
+  }
+  if(order.status!=="MODELING"){
+    return NextResponse.json({error:"Return the order to modeling before drafting."},{status:409});
+  }
+
+  if(process.env.NODE_ENV==="production")return NextResponse.json({error:"Automated roof extraction is unavailable. Continue with manual drafting using authorized sources."},{status:503});
+
   let extracted;
   try {
     extracted = await getRoofExtractor().extract(order.address);
@@ -39,24 +47,6 @@ export async function POST(
 
   // Derive all numbers from the drafted model via the audited engine.
   const computed = computeRoof(extracted.model);
-
-  // LLM-written summary (DeepSeek now / Gemini later; deterministic fallback if disabled).
-  const summary = await generateReportSummary({
-    displayId: order.displayId,
-    address: order.address,
-    reportType: order.reportType,
-    totalSqFt: computed.totalArea,
-    squares: computed.squares,
-    predominantPitch: computed.predominantPitch,
-    lengths: {
-      ridge: computed.byType.ridge,
-      hip: computed.byType.hip,
-      valley: computed.byType.valley,
-      rake: computed.byType.rake,
-      eave: computed.byType.eave,
-    },
-    facetCount: computed.facetCount,
-  });
 
   const data = {
     totalSqFt: computed.totalArea,
@@ -78,17 +68,31 @@ export async function POST(
     aiDrafted: true,
     confidence: extracted.confidence,
     source: extracted.source,
-    summary: summary.text,
+    summary: null,
     // A fresh draft is unverified — clear any prior human sign-off.
     verifiedById: null,
     verifiedAt: null,
   };
 
-  const roofModel = await prisma.roofModel.upsert({
-    where: { orderId },
-    create: { orderId, ...data },
-    update: data,
+  const roofModel = await prisma.$transaction(async tx => {
+    // Serialize against status transitions. QA and delivered geometry require
+    // an explicit return to modeling before it can be replaced.
+    const editable=await tx.order.updateMany({
+      where:{id:orderId,status:"MODELING",...(session.user.role==="ADMIN"?{}:{assignedEstimatorId:session.user.id})},
+      data:{updatedAt:new Date()},
+    });
+    if(editable.count!==1)return null;
+    const prior=await tx.roofModel.findUnique({where:{orderId},select:{source:true,sourceEvidence:true}});
+    const previous=prior?.sourceEvidence;
+    const sources=previous&&typeof previous==="object"&&!Array.isArray(previous)&&Array.isArray(previous.previousSources)?previous.previousSources.filter((v):v is string=>typeof v==="string"):[];
+    const sourceEvidence={reference:"Development sample",authorized:false,previousSources:[...new Set([...sources,...(prior?.source?[prior.source]:[])])]};
+    const saved=await tx.roofModel.upsert({
+      where:{orderId},create:{orderId,...data,sourceEvidence},update:{...data,sourceEvidence},
+    });
+    await tx.auditLog.create({data:{actorId:session.user.id,action:"roof.sample_draft",targetId:orderId,targetType:"order",meta:{source:"mock"}}});
+    await tx.deliverable.deleteMany({where:{orderId,type:"PDF",storageKey:null}});
+    return saved;
   });
-
+  if(!roofModel)return NextResponse.json({error:"Return the order to modeling before editing roof geometry."},{status:409});
   return NextResponse.json({ roofModel });
 }

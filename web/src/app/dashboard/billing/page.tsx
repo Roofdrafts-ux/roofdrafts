@@ -1,10 +1,10 @@
 import { requireOrg } from "@/lib/org";
 import { prisma } from "@/lib/prisma";
-import { SignOutButton } from "@/components/dashboard/SignOutButton";
-import Link from "next/link";
+import { monthlyUnbilledOrders } from "@/lib/billing";
+import { billingMonthAt, billingPeriod, invoiceBillingMonth } from "@/lib/monthly-billing-policy";
+import { ClientPortalNav } from "@/components/dashboard/ClientPortalNav";
 import "../dashboard.css";
 import "../../admin/admin.css";
-import { RoofMark } from "@/components/primitives";
 
 export const metadata = { title: "Billing — Roofdrafts" };
 export const dynamic = "force-dynamic";
@@ -19,31 +19,26 @@ export default async function CustomerBillingPage() {
 
   const invoices = isCompany
     ? await prisma.invoice.findMany({
-        where: { organizationId: membership.organizationId },
+        where: { organizationId: membership.organizationId, status: { in: ["SENT", "PAID"] } },
         orderBy: { createdAt: "desc" },
         include: { _count: { select: { orders: true } } },
       })
     : [];
+  const currentMonth = billingMonthAt(new Date());
+  const pending = isCompany ? await monthlyUnbilledOrders([membership.organizationId], billingPeriod(currentMonth)!) : [];
 
   return (
     <div className="rd-dash">
-      <header className="rd-dash-header">
-        <div className="rd-dash-header-inner">
-          <Link href="/dashboard" className="rd-dash-brand">
-            <RoofMark size={24} />
-            <span className="rd-dash-brand-roof">roof</span>
-            <span className="rd-dash-brand-drafts">drafts</span>
-          </Link>
-          <div className="rd-dash-header-right">
-            <Link href="/dashboard" className="rd-dash-user" style={{ textDecoration: "none" }}>← Reports</Link>
-            <span className="rd-dash-user">{session.user.name ?? session.user.email}</span>
-            <SignOutButton />
-          </div>
-        </div>
-      </header>
-
-      <main className="rd-dash-main">
+      <ClientPortalNav active="billing" membership={membership} user={session.user.name??session.user.email}/>
+      <main className="rd-dash-main" id="client-main" tabIndex={-1}>
         <h1 className="rd-dash-h1">{membership.orgName} · Billing</h1>
+        {isCompany && <section aria-label="Completed orders awaiting invoice" style={{marginTop: 18, marginBottom: 18}}>
+          <h2>Completed orders this month</h2>
+          <p className="rd-dash-sub">{currentMonth} · Central time. These unbilled orders are not a payment request.</p>
+          {pending.length ? <><ul>{pending.map(o=><li key={o.id}>{o.displayId} · {usd(o.priceUsd)}</li>)}</ul>
+            <p>Subtotal before any invoice adjustments: <strong>{usd(pending.reduce((sum,o)=>sum+o.priceUsd,0))}</strong></p></>
+            : <p>No completed orders awaiting an invoice for this month.</p>}
+        </section>}
         {!isCompany ? (
           <p className="rd-dash-sub" style={{ marginTop: 8 }}>
             Individual accounts pay per report at checkout — there are no invoices to show. Switch to a
@@ -54,23 +49,24 @@ export default async function CustomerBillingPage() {
             No invoices yet. As your team orders reports, we&apos;ll roll them into a consolidated invoice.
           </p>
         ) : (
-          <table className="rd-admin-table" style={{ marginTop: 18 }}>
+          <div className="rd-client-table" role="region" aria-label="Company invoices" tabIndex={0}><table className="rd-admin-table">
             <thead>
-              <tr><th>Invoice</th><th>Orders</th><th>Total</th><th>Status</th><th>Due</th><th></th></tr>
+              <tr><th>Invoice</th><th>Billing month</th><th>Orders</th><th>Total</th><th>Status</th><th>Due</th><th>Download</th></tr>
             </thead>
             <tbody>
               {invoices.map((i) => (
                 <tr key={i.id}>
                   <td className="rd-mono">{i.number}</td>
+                  <td>{invoiceBillingMonth(i.notes) ?? "—"}</td>
                   <td className="rd-dim">{i._count.orders}</td>
                   <td>{usd(i.totalUsd)}</td>
-                  <td>{i.status}</td>
+                  <td><span className={`rd-badge rd-badge-${i.status==="PAID"?"success":"info"}`}>{i.status==="PAID"?"Paid":"Issued"}</span></td>
                   <td className="rd-dim">{fmt(i.dueAt)}</td>
                   <td><a href={`/api/invoices/${i.id}/pdf`} target="_blank" rel="noreferrer" style={{ color: "var(--nj2-brand-600,#A2451F)", fontWeight: 600, textDecoration: "none" }}>PDF ↗</a></td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         )}
       </main>
     </div>

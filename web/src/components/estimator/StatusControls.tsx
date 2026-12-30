@@ -8,9 +8,7 @@ const NEXT: Record<string, { status: OrderStatus; label: string; tone: string }[
   PENDING: [{ status: "MODELING", label: "Start modeling", tone: "brand" }],
   MODELING: [{ status: "QA_REVIEW", label: "Send to QA", tone: "brand" }],
   QA_REVIEW: [
-    { status: "DELIVERED", label: "Mark delivered", tone: "brand" },
-    { status: "REVISION_REQUESTED", label: "Request revision", tone: "secondary" },
-    { status: "MODELING", label: "Back to modeling", tone: "secondary" },
+
   ],
   REVISION_REQUESTED: [{ status: "MODELING", label: "Resume modeling", tone: "brand" }],
   ON_HOLD: [{ status: "MODELING", label: "Resume", tone: "brand" }],

@@ -20,6 +20,7 @@ export async function POST(
   const claim = await prisma.order.updateMany({
     where: {
       id: orderId,
+      status: { in: ["PENDING","MODELING","REVISION_REQUESTED","ON_HOLD"] },
       OR: [{ assignedEstimatorId: null }, { assignedEstimatorId: session.user.id }],
     },
     data: { assignedEstimatorId: session.user.id, claimedAt: new Date() },
@@ -65,10 +66,9 @@ export async function DELETE(
     return NextResponse.json({ error: "Not your claim." }, { status: 403 });
   }
 
-  const updated = await prisma.order.update({
-    where: { id: orderId },
-    data: { assignedEstimatorId: null, claimedAt: null },
-  });
+  const released = await prisma.order.updateMany({where:{id:orderId,status:{in:["PENDING","MODELING","REVISION_REQUESTED","ON_HOLD"]},...(session.user.role==="ADMIN"?{}:{assignedEstimatorId:session.user.id})},data:{assignedEstimatorId:null,claimedAt:null,qcApprovedById:null,qcApprovedAt:null,qcApprovedModelAt:null}});
+  if(released.count!==1)return NextResponse.json({error:"Assignment or state changed"},{status:409});
+  const updated=await prisma.order.findUnique({where:{id:orderId}});
 
   return NextResponse.json({ order: updated });
 }

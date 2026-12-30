@@ -1,4 +1,6 @@
+import { ClientPortalNav } from "@/components/dashboard/ClientPortalNav";
 import { requireAuth } from "@/lib/auth-helpers";
+import { getCurrentMembership } from "@/lib/org";
 import { prisma } from "@/lib/prisma";
 import { getPrice, formatUsd } from "@/lib/pricing";
 import { CheckoutClient } from "@/components/checkout/CheckoutClient";
@@ -6,7 +8,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import "../../dashboard.css";
 import "../pay.css";
-import { RoofMark } from "@/components/primitives";
+
 
 export const metadata = { title: "Pay — Roofdrafts" };
 
@@ -16,11 +18,14 @@ export default async function PayPage({
   params: Promise<{ orderId: string }>;
 }) {
   const session = await requireAuth();
+  const membership = await getCurrentMembership(session.user.id);
   const { orderId } = await params;
 
-  const order = await prisma.order.findUnique({ where: { id: orderId } });
+  const order = await prisma.order.findUnique({ where: { id: orderId }, include: { organization: { select: { type: true } } } });
   if (!order || order.userId !== session.user.id) notFound();
-  if (order.paymentStatus === "PAID") redirect("/dashboard");
+  if (order.invoiceId || order.organization?.type === "COMPANY") redirect("/dashboard/billing");
+  if(order.organizationId && membership?.organizationId!==order.organizationId)notFound();
+  if (order.paymentStatus !== "UNPAID" || order.status === "CANCELLED") redirect("/dashboard");
 
   const amount = order.priceUsd ?? getPrice(order.reportType, order.turnaround);
   const publishableKey = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? "";
@@ -28,19 +33,10 @@ export default async function PayPage({
 
   return (
     <div className="rd-dash">
-      <header className="rd-dash-header">
-        <div className="rd-dash-header-inner">
-          <Link href="/dashboard" className="rd-dash-brand">
-            <RoofMark size={24} />
-            <span className="rd-dash-brand-roof">roof</span>
-            <span className="rd-dash-brand-drafts">drafts</span>
-          </Link>
-          <Link href="/dashboard" className="rd-pay-back">← Back to orders</Link>
-        </div>
-      </header>
-
-      <main className="rd-pay-main">
+      <ClientPortalNav active="checkout" membership={membership} user={session.user.name??session.user.email}/>
+      <main className="rd-pay-main" id="client-main" tabIndex={-1}>
         <div className="rd-pay-card">
+          <Link href={`/dashboard/orders/${order.id}`} className="rd-client-back">← Order details</Link>
           <h1 className="rd-pay-h1">Pay for {order.displayId}</h1>
           <div className="rd-pay-summary">
             <div className="rd-pay-row">
@@ -62,7 +58,7 @@ export default async function PayPage({
             />
           ) : (
             <p className="rd-pay-err">
-              Stripe is not configured (set NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY and STRIPE_SECRET_KEY).
+              Card checkout is unavailable right now. Your order is still saved.
             </p>
           )}
         </div>

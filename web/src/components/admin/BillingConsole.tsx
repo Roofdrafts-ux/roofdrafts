@@ -8,10 +8,10 @@ const usd = (c: number) => `$${(c / 100).toLocaleString("en-US", { minimumFracti
 export type CompanyRow = { id: string; name: string; unbilledCount: number; unbilledTotalUsd: number };
 export type InvoiceRow = {
   id: string; number: string; orgName: string; status: string;
-  totalUsd: number; orderCount: number; createdAt: string;
+  totalUsd: number; orderCount: number; createdAt: string; billingMonth: string | null;
 };
 
-export function BillingConsole({ companies, invoices }: { companies: CompanyRow[]; invoices: InvoiceRow[] }) {
+export function BillingConsole({ companies, invoices, month, closed }: { companies: CompanyRow[]; invoices: InvoiceRow[]; month: string; closed: boolean }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ tone: "ok" | "err"; text: string } | null>(null);
@@ -19,15 +19,18 @@ export function BillingConsole({ companies, invoices }: { companies: CompanyRow[
   async function call(url: string, body: unknown, okText: string) {
     setBusy(true);
     setMsg(null);
-    const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-    setBusy(false);
-    if (res.ok) {
-      setMsg({ tone: "ok", text: okText });
-      router.refresh();
-    } else {
-      const d = await res.json().catch(() => ({}));
-      setMsg({ tone: "err", text: d.error ?? "Failed." });
-    }
+    try {
+      const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      if (res.ok) {
+        setMsg({ tone: "ok", text: okText });
+        router.refresh();
+      } else {
+        const d = await res.json().catch(() => ({}));
+        setMsg({ tone: "err", text: d.error ?? "Could not complete the billing action." });
+      }
+    } catch {
+      setMsg({ tone: "err", text: "The result couldn’t be confirmed. Refresh billing before trying again." });
+    } finally { setBusy(false); }
   }
 
   const billable = companies.filter((c) => c.unbilledCount > 0);
@@ -37,12 +40,13 @@ export function BillingConsole({ companies, invoices }: { companies: CompanyRow[
       {msg && <p style={{ fontSize: 13.5, color: msg.tone === "ok" ? "#2e7d32" : "#c0392b", marginBottom: 14 }}>{msg.text}</p>}
 
       <section className="rd-admin-section">
-        <h2 className="rd-admin-h2">Companies with unbilled orders</h2>
+        <h2 className="rd-admin-h2">Completed, unbilled orders · {month}</h2>
+        {!closed && <p className="rd-admin-empty">This month is still open. Completed orders appear here as they’re delivered.</p>}
         {billable.length === 0 ? (
-          <p className="rd-admin-empty">Nothing to invoice right now.</p>
+          <p className="rd-admin-empty">No eligible orders in this month.</p>
         ) : (
-          <table className="rd-admin-table">
-            <thead><tr><th>Company</th><th>Unbilled</th><th>Amount</th><th></th></tr></thead>
+          <div className="rd-table-scroll" aria-label="Completed, unbilled orders" role="region" tabIndex={0}><div className="rd-table-scroll" aria-label="Invoices" role="region" tabIndex={0}><table className="rd-admin-table">
+            <thead><tr><th>Company</th><th>Unbilled</th><th>Subtotal</th><th></th></tr></thead>
             <tbody>
               {billable.map((c) => (
                 <tr key={c.id}>
@@ -50,15 +54,15 @@ export function BillingConsole({ companies, invoices }: { companies: CompanyRow[
                   <td className="rd-dim">{c.unbilledCount} order{c.unbilledCount === 1 ? "" : "s"}</td>
                   <td>{usd(c.unbilledTotalUsd)}</td>
                   <td>
-                    <button type="button" className="nj2-btn nj2-btn-brand nj2-btn-sm" disabled={busy}
-                      onClick={() => { if (confirm(`Generate an invoice for ${c.name} — ${c.unbilledCount} order(s), ${usd(c.unbilledTotalUsd)}?`)) call("/api/admin/invoices", { organizationId: c.id }, `Invoice created for ${c.name}.`); }}>
-                      Generate invoice
+                    <button type="button" className="nj2-btn nj2-btn-brand nj2-btn-sm" disabled={busy || !closed}
+                      onClick={() => { if (confirm(`Draft ${month} for ${c.name}: ${c.unbilledCount} order(s), ${usd(c.unbilledTotalUsd)} subtotal? No invoice will be sent.`)) void call("/api/admin/invoices", { organizationId: c.id, month }, `Draft created for ${c.name}. Nothing was sent.`); }}>
+                      Draft monthly invoice
                     </button>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div></div>
         )}
       </section>
 
@@ -68,12 +72,13 @@ export function BillingConsole({ companies, invoices }: { companies: CompanyRow[
           <p className="rd-admin-empty">No invoices yet.</p>
         ) : (
           <table className="rd-admin-table">
-            <thead><tr><th>Invoice</th><th>Company</th><th>Total</th><th>Status</th><th>Actions</th></tr></thead>
+            <thead><tr><th>Invoice</th><th>Company</th><th>Billing month</th><th>Total</th><th>Status</th><th>Actions</th></tr></thead>
             <tbody>
               {invoices.map((i) => (
                 <tr key={i.id}>
                   <td className="rd-mono">{i.number}</td>
                   <td className="rd-dim">{i.orgName}</td>
+                  <td>{i.billingMonth ?? "—"}</td>
                   <td>{usd(i.totalUsd)}</td>
                   <td><span className="rd-badge rd-badge-accent">{i.status}</span></td>
                   <td style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
