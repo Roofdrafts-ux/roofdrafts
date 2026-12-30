@@ -1,0 +1,24 @@
+/* Shared workspace colors; public marketing and approved report design have their own palettes. */
+:root {
+  --workspace-surface: #fff;
+  --workspace-background: #f6f8fa;
+  --workspace-text: #20272d;
+  --workspace-secondary: #52616b;
+  --workspace-line: #dce2e7;
+  --workspace-primary: #245c73;
+  --workspace-primary-soft: #e4eff4;
+  --workspace-focus: #246f94;
+  --workspace-info: #215b78;
+  --workspace-info-soft: #e6f1f7;
+  --workspace-warning: #765000;
+  --workspace-warning-soft: #fff1c9;
+  --workspace-success: #23643b;
+  --workspace-success-soft: #e5f2e8;
+  --workspace-danger: #942b30;
+  --workspace-danger-soft: #fcebee;
+}
+:is(.rd-dash, .rd-admin, .rd-est-queue) .rd-badge-info { color: var(--workspace-info); background: var(--workspace-info-soft); }
+:is(.rd-dash, .rd-admin, .rd-est-queue) .rd-badge-warning { color: var(--workspace-warning); background: var(--workspace-warning-soft); }
+:is(.rd-dash, .rd-admin, .rd-est-queue) .rd-badge-success { color: var(--workspace-success); background: var(--workspace-success-soft); }
+:is(.rd-dash, .rd-admin, .rd-est-queue) .rd-badge-danger { color: var(--workspace-danger); background: var(--workspace-danger-soft); }
+:is(.rd-dash, .rd-admin, .rd-est-queue) .rd-badge-muted { color: var(--workspace-secondary); background: #edf1f4; }

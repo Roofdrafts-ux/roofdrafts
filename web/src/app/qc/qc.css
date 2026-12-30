@@ -1,0 +1,20 @@
+
+.rd-qc-header { min-height: 68px; padding: 10px max(24px, calc((100vw - 1376px)/2)); display: flex; justify-content: space-between; align-items: center; gap: 16px; background: var(--workspace-surface); border-bottom: 1px solid var(--workspace-line); }
+.rd-qc-brand { display: flex; align-items: center; gap: 8px; font: 700 22px/1 var(--nj2-font-logo); letter-spacing: -.04em; color: var(--workspace-text); }
+.rd-qc-brand > span > span { color: var(--workspace-primary); }
+.rd-qc-role { font: 600 12px/1.4 var(--nj2-font-body); color: var(--workspace-primary); background: var(--workspace-primary-soft); padding: 5px 9px; border-radius: 16px; letter-spacing: 0; }
+.rd-qc-user { display: flex; align-items: center; gap: 12px; color: var(--workspace-secondary); font-size: 13px; }
+.rd-qc-hold { display: flex; align-items: center; gap: 8px; margin: 20px 0; padding: 12px 16px; border: 1px solid #d9e4e9; background: var(--workspace-info-soft); color: var(--workspace-info); border-radius: 12px; font-size: 14px; }
+.rd-qc-heading { font-size: 18px; margin: 24px 0 12px; }
+.rd-qc-heading span { color: var(--workspace-primary); background: var(--workspace-primary-soft); border-radius: 16px; font-size: 12px; padding: 3px 8px; }
+.rd-qc-list { display: grid; gap: 14px; }
+.rd-qc-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.rd-qc-card-head h2 { margin: 0 0 4px; overflow-wrap: anywhere; }
+.rd-qc-measurements { color: var(--workspace-secondary); }
+.rd-qc-decision { margin-top: 18px; border-top: 1px solid var(--workspace-line); padding-top: 16px; }
+.rd-qc-decision label { display: grid; gap: 8px; font-weight: 600; }
+.rd-qc-decision textarea { min-height: 100px; padding: 12px; border: 1px solid #b9c8d0; border-radius: 10px; font: inherit; resize: vertical; background: white; color: var(--workspace-text); }
+.rd-qc-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.rd-qc-actions button:disabled { opacity: .55; cursor: not-allowed; }
+.rd-qc-message { color: var(--workspace-danger); margin: 6px 0 0; font-size: 13px; }
+@media(max-width:600px) { .rd-qc-header { padding: 10px 16px; flex-wrap: wrap; gap: 8px; } .rd-qc-user span { display: none; } .rd-qc-role { font-size: 11px; } .rd-qc-card-head { flex-wrap: wrap; } }

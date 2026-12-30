@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Space_Grotesk, Hanken_Grotesk, JetBrains_Mono, Inter } from "next/font/google";
 import "./globals.css";
+import "./workspace-theme.css";
 import { SessionProvider } from "@/components/providers/SessionProvider";
 import { SITE } from "@/lib/site";
 

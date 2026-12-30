@@ -44,8 +44,8 @@ export default async function EstimatorQueuePage() {
   });
 
   return (
-    <div className="rd-est">
-      <header className="rd-est-header" data-theme="dark">
+    <div className="rd-est rd-est-queue">
+      <header className="rd-est-header" data-theme="light">
         <div className="rd-est-header-inner">
           <Link href="/" className="rd-est-brand">
             <RoofMark size={24} />
@@ -61,13 +61,15 @@ export default async function EstimatorQueuePage() {
       </header>
 
       <main className="rd-est-main">
+        <h1 className="rd-staff-title">{vendor?"Assigned work":"Production queue"}</h1>
+        <p className="rd-staff-description">{vendor?"Review your current assignments and submit drafts for independent quality control.":"Manage assigned reports and claim available work."}</p>
         {/* My active work */}
         <section>
           <h2 className="rd-est-h2">
             Your queue <span className="rd-est-count">{mine.length}</span>
           </h2>
           {mine.length === 0 ? (
-            <p className="rd-est-empty">No claimed orders. Claim one from the pool below.</p>
+            <p className="rd-est-empty">{vendor ? "No assigned orders yet. Your administrator will assign work to this queue." : "No claimed orders. Claim one from the pool below."}</p>
           ) : (
             <div className="rd-est-list">
               {mine.map((o) => {

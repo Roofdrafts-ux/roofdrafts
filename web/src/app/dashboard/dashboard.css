@@ -351,3 +351,131 @@
 .rd-pin-map-plane{position:relative;height:300px;overflow:auto;border:1px solid #cbd9e4;border-radius:10px;background-color:#eaf2f8;background-image:linear-gradient(#dce7ef 1px,transparent 1px),linear-gradient(90deg,#dce7ef 1px,transparent 1px);background-size:30px 30px}
 .rd-map-pin{position:absolute;transform:translate(-50%,-50%);padding:6px 9px;border-radius:7px;background:#164e7c;color:white;font-size:12px;text-decoration:none;white-space:nowrap}
 .rd-map-pin:focus,.rd-map-pin:hover{z-index:2;background:#10334f}
+
+
+/* Client workspace design system: 4px rhythm, semantic surfaces and compact controls. */
+.rd-dash {
+  --portal-surface: var(--workspace-surface);
+  --portal-background: var(--workspace-background);
+  --portal-text: var(--workspace-text);
+  --portal-secondary: var(--workspace-secondary);
+  --portal-line: var(--workspace-line);
+  --portal-primary: var(--workspace-primary);
+  --portal-primary-soft: var(--workspace-primary-soft);
+  --portal-focus: var(--workspace-focus);
+  --nj2-bg-card: var(--portal-surface);
+  --nj2-border: var(--portal-line);
+  --nj2-fg-1: var(--portal-text);
+  --nj2-fg-2: var(--portal-secondary);
+  --nj2-fg-3: var(--portal-secondary);
+  --nj2-fg-4: #65737d;
+  background: var(--portal-background);
+  color: var(--portal-text);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.rd-dash .rd-client-header { background: var(--portal-surface); border-bottom: 1px solid var(--portal-line); }
+.rd-client-header .rd-dash-header-inner {
+  max-width: 1440px; min-height: 68px; padding: 0 32px; gap: 24px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "brand nav identity";
+}
+.rd-client-header .rd-dash-brand { grid-area: brand; color: var(--portal-text); gap: 9px; }
+.rd-client-wordmark { color: var(--portal-text); font-size: 22px; letter-spacing: -.045em; }
+.rd-client-wordmark span { color: var(--portal-primary); }
+.rd-client-identity { grid-area: identity; gap: 10px; }
+.rd-client-identity .rd-dash-user { color: var(--portal-secondary); font: 500 13px/1.4 var(--nj2-font-body); max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rd-client-identity .rd-client-avatar { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--portal-primary-soft); color: var(--portal-primary); font-weight: 650; }
+.rd-client-nav { grid-area: nav; grid-column: auto; align-self: stretch; align-items: center; gap: 4px; }
+.rd-client-nav a { min-height: 44px; padding: 0 14px; border: 0; border-radius: 24px; color: var(--portal-secondary); font-size: 14px; font-weight: 550; }
+.rd-client-nav a[aria-current], .rd-client-nav a:hover { color: var(--portal-primary); background: var(--portal-primary-soft); border-radius: 24px; }
+.rd-dash :focus-visible, .rd-client-header :focus-visible { outline: 2px solid var(--portal-focus); outline-offset: 3px; }
+.rd-dash .nj2-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; font-family: var(--nj2-font-body); font-size: 14px; letter-spacing: 0; border-radius: 24px; padding: 0 18px; font-weight: 600; border-width: 1px; box-shadow: none; white-space: normal; text-align: center; }
+.rd-dash .nj2-btn-brand { background: var(--portal-primary); border-color: var(--portal-primary); color: #fff; }
+.rd-dash .nj2-btn-brand:hover { background: #19465a; border-color: #19465a; }
+.rd-dash .nj2-btn-secondary { background: var(--portal-surface); color: var(--portal-primary); border-color: #b9c8d0; }
+.rd-dash .nj2-btn-secondary:hover { background: var(--portal-primary-soft); border-color: #90adb9; }
+.rd-client-identity .nj2-btn { border-color: transparent; padding-inline: 12px; }
+.rd-dash-main { max-width: 1232px; padding: 40px 32px 72px; }
+.rd-dash-title-row { align-items: center; gap: 24px; margin-bottom: 25px; }
+.rd-dash-h1 { font-size: clamp(26px, 3.2vw, 34px); font-weight: 600; line-height: 1.2; letter-spacing: -.035em; color: var(--portal-text); }
+.rd-dash-sub { font-size: 14px; color: var(--portal-secondary); margin-top: 6px; }
+.rd-client-actions { gap: 10px; align-items: center; }
+.rd-client-filter { padding: 0; border: 1px solid var(--portal-line); border-radius: 16px; overflow: hidden; }
+.rd-status-tabs { margin: 0; padding-inline: 20px; gap: 24px; border-bottom: 1px solid var(--portal-line); }
+.rd-status-tabs a { min-height: 54px; border: 0; border-bottom: 3px solid transparent; border-radius: 0; padding: 0 2px; background: transparent; color: var(--portal-secondary); font-size: 14px; font-weight: 550; }
+.rd-status-tabs a[aria-current] { background: transparent; color: var(--portal-primary); border-color: var(--portal-primary); font-weight: 650; }
+.rd-status-tabs a span { min-width: 22px; text-align: center; padding: 1px 5px; border-radius: 12px; background: #edf1f4; color: var(--portal-secondary); font-size: 12px; }
+.rd-status-tabs a[aria-current] span { background: var(--portal-primary-soft); color: var(--portal-primary); }
+.rd-status-tabs a:focus-visible { outline-offset: -4px; }
+.rd-report-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 20px; }
+.rd-client-search { flex: 1; align-items: center; max-width: 560px; gap: 8px; }
+.rd-client-search .rd-report-search-field { display: flex; align-items: center; position: relative; flex: 1 1 200px; max-width: none; min-width: 0; }
+.rd-report-search-field svg { position: absolute; left: 14px; color: var(--portal-secondary); pointer-events: none; }
+.rd-report-search-field .rd-input { padding-left: 42px; border-color: var(--portal-line); border-radius: 24px; background: #f5f7f9; }
+.rd-report-search-field .rd-input:focus { border-color: var(--portal-focus); box-shadow: 0 0 0 2px #d4e7ef; }
+.rd-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.rd-view-tabs { flex-shrink: 0; margin: 0; gap: 0; border: 1px solid var(--portal-line); border-radius: 24px; padding: 3px; }
+.rd-view-tabs a { min-height: 44px; border: 0; padding: 0 11px; font-weight: 550; border-radius: 20px; color: var(--portal-secondary); }
+.rd-view-tabs a[aria-current] { background: var(--portal-primary-soft); color: var(--portal-primary); font-weight: 650; }
+.rd-client-result { margin: 20px 0 8px; font-size: 13px; color: var(--portal-secondary); }
+.rd-order-list:not(.rd-order-tiles) { gap: 0; border: 1px solid var(--portal-line); border-radius: 16px; overflow: hidden; background: var(--portal-surface); }
+.rd-order-list:not(.rd-order-tiles) .rd-order-card { border: 0; border-radius: 0; box-shadow: none; }
+.rd-order-list:not(.rd-order-tiles) .rd-order-card + .rd-order-card { border-top: 1px solid var(--portal-line); }
+.rd-order-card { align-items: flex-start; padding: 20px; gap: 16px; border: 1px solid var(--portal-line); border-radius: 16px; box-shadow: none; }
+.rd-order-card:hover { box-shadow: none; background: #fcfdfe; }
+.rd-order-main { flex: 1; }
+.rd-report-identity { display: flex; align-items: center; gap: 12px; }
+.rd-report-icon { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 12px; background: var(--portal-primary-soft); color: var(--portal-primary); }
+.rd-report-name { min-width: 0; }
+.rd-order-address { display: inline-block; text-decoration: none; font-weight: 650; margin: 0; font-size: 16px; line-height: 1.35; color: var(--portal-text); }
+.rd-order-address:hover { color: var(--portal-primary); text-decoration: underline; }
+.rd-order-id { font: 500 12px/1.5 var(--nj2-font-body); color: var(--portal-secondary); letter-spacing: .01em; }
+.rd-order-meta { margin: 12px 0 0 56px; color: var(--portal-secondary); font-size: 13px; gap: 8px; }
+.rd-order-progress { margin: 2px 0 0 56px; }
+.rd-order-progress summary { color: var(--portal-primary); font-size: 13px; font-weight: 600; }
+.rd-order-side { flex: 0 1 240px; gap: 8px; }
+.rd-order-tiles .rd-order-side { flex: 0 0 auto; }
+.rd-order-eta { font: 500 12px/1.4 var(--nj2-font-body); color: var(--portal-secondary); }
+.rd-order-badges { gap: 6px; }
+.rd-badge { font-size: 12px; height: 28px; padding: 0 10px; }
+.rd-view-details { font-size: 13px; }
+.rd-client-panel { border-radius: 16px; padding: 24px; }
+.rd-dash-empty { border: 1px solid var(--portal-line); border-radius: 16px; padding: 48px 24px; }
+.rd-dash-empty-mark { color: var(--portal-primary); }
+@media (max-width: 900px) {
+  .rd-client-header .rd-dash-header-inner { padding: 10px 24px 0; grid-template-columns: 1fr auto; grid-template-areas: "brand identity" "nav nav"; gap: 8px; }
+  .rd-client-nav { grid-column: 1 / -1; grid-row: 2; padding-bottom: 8px; }
+  .rd-dash-main { padding: 32px 24px 60px; }
+  .rd-report-toolbar { flex-wrap: wrap; }
+  .rd-client-search { max-width: none; }
+}
+@media (max-width: 600px) {
+  .rd-client-header .rd-dash-header-inner { padding-inline: 16px; }
+  .rd-client-identity .rd-dash-user { display: none; }
+  .rd-client-identity { gap: 5px; }
+  .rd-client-nav { flex-wrap: wrap; gap: 3px; }
+  .rd-client-nav a { flex: 1 1 auto; padding-inline: 8px; font-size: 12px; gap: 5px; }
+  .rd-dash-main { padding: 24px 16px 48px; }
+  .rd-dash-title-row { gap: 14px; align-items: flex-start; }
+  .rd-client-actions { gap: 8px; }
+  .rd-client-actions a { flex: 0 1 auto; }
+  .rd-status-tabs { gap: 16px; padding-inline: 12px; flex-wrap: nowrap; overflow-x: auto; }
+  .rd-status-tabs a { white-space: nowrap; font-size: 13px; }
+  .rd-report-toolbar { padding: 12px; gap: 12px; }
+  .rd-client-search { flex: 1 1 100%; }
+  .rd-client-search .rd-report-search-field { flex-basis: 150px; }
+  .rd-view-tabs { max-width: 100%; }
+  .rd-view-tabs a { padding-inline: 9px; font-size: 12px; }
+  .rd-order-card { padding: 16px; flex-direction: column; gap: 8px; }
+  .rd-order-main, .rd-order-side { width: 100%; }
+  .rd-order-side { flex: 0 0 auto; flex-direction: row; flex-wrap: wrap; align-items: center; }
+  .rd-order-meta, .rd-order-progress { margin-left: 0; }
+  .rd-order-meta { gap: 6px; }
+  .rd-order-eta { flex: 1 1 100%; }
+  .rd-order-badges { justify-content: flex-start; flex: 1 1 100%; }
+  .rd-client-panel { padding: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rd-dash .nj2-btn, .rd-client-nav a, .rd-client-tabs a { transition: none; }
+}

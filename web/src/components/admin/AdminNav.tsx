@@ -54,10 +54,10 @@ export function AdminNav({ active, user }: { active: string; user: string | null
   return (
     <>
       <a className="rd-admin-skip" href="#admin-content">Skip to admin content</a>
-      <aside className="rd-admin-sidebar" data-theme="dark" aria-label="RoofDrafts Admin">
+      <aside className="rd-admin-sidebar" data-theme="light" aria-label="RoofDrafts Admin">
         {brand}{navigation}{account}
       </aside>
-      <header className="rd-admin-mobilebar" data-theme="dark">
+      <header className="rd-admin-mobilebar" data-theme="light">
         {brand}
         <details className="rd-admin-drawer" key={active}>
           <summary aria-label={`Admin menu, current page: ${current}`}>
