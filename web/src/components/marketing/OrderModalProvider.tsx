@@ -36,6 +36,7 @@ export function OrderModalProvider({ children }: { children: React.ReactNode }) 
       <button
         onClick={openOrder}
         aria-label="Order a report"
+        className="rd-public-floating-order"
         style={{
           position: "fixed",
           right: 22,

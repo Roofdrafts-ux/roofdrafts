@@ -12,7 +12,7 @@ import { RoofToolsFeature } from "./marketing/RoofToolsFeature";
 
 export function App() {
   return (
-    <OrderModalProvider>
+    <div className="rd-public"><OrderModalProvider>
       <a href="#content" className="rd-skip-link">Skip to content</a>
       <Nav />
       <main id="content">
@@ -28,6 +28,6 @@ export function App() {
         <FAQ />
         <CTAFooter />
       </main>
-    </OrderModalProvider>
+    </OrderModalProvider></div>
   );
 }

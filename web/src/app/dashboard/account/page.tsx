@@ -41,10 +41,10 @@ export default async function AccountPage() {
 
         {!verified && <EmailVerifyBanner email={email} />}
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 24, maxWidth: 560 }}>
+        <div className="rd-account-panels">
           <ChangePasswordForm hasPassword={hasPassword} mustChange={mustChange} />
           {user?.role === "CUSTOMER" && !user.isTestAccount && <MarketingPreference initialOptIn={user.marketingEmailOptIn} verified={verified} />}
-          <div style={{ borderTop: "1px solid var(--nj2-border-subtle,#eee)", paddingTop: 24 }}>
+          <div className="rd-client-panel">
             <AccountActions />
           </div>
         </div>

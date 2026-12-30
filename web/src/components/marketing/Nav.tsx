@@ -68,7 +68,8 @@ export function Nav() {
         <a href="/auth/signup" className="nj2-btn nj2-btn-sm tp-nav-auth" style={{ background: "transparent", border: "1px solid var(--nj2-border-subtle, #d8d2c7)" }}>
           Sign up
         </a>
-        <OrderButton className="nj2-btn tp-btn-accent nj2-btn-sm">
+        <details className="rd-public-mobile-menu"><summary>Menu</summary><nav aria-label="Mobile navigation">{LINKS.map(([label,href])=><a key={href} href={href}>{label}</a>)}<a href="/auth/signin">Sign in</a><a href="/auth/signup">Sign up</a><OrderButton className="nj2-btn tp-btn-accent">Order a report</OrderButton></nav></details>
+        <OrderButton className="nj2-btn tp-btn-accent nj2-btn-sm rd-public-nav-order">
           Order a report <span style={{ opacity: 0.8 }}>→</span>
         </OrderButton>
       </div>

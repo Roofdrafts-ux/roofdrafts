@@ -32,7 +32,7 @@ export default async function CustomerBillingPage() {
       <ClientPortalNav active="billing" membership={membership} user={session.user.name??session.user.email}/>
       <main className="rd-dash-main" id="client-main" tabIndex={-1}>
         <h1 className="rd-dash-h1">{membership.orgName} · Billing</h1>
-        {isCompany && <section aria-label="Completed orders awaiting invoice" style={{marginTop: 18, marginBottom: 18}}>
+        {isCompany && <section className="rd-client-panel rd-billing-summary" aria-label="Completed orders awaiting invoice">
           <h2>Completed orders this month</h2>
           <p className="rd-dash-sub">{currentMonth} · Central time. These unbilled orders are not a payment request.</p>
           {pending.length ? <><ul>{pending.map(o=><li key={o.id}>{o.displayId} · {usd(o.priceUsd)}</li>)}</ul>
@@ -62,7 +62,7 @@ export default async function CustomerBillingPage() {
                   <td>{usd(i.totalUsd)}</td>
                   <td><span className={`rd-badge rd-badge-${i.status==="PAID"?"success":"info"}`}>{i.status==="PAID"?"Paid":"Issued"}</span></td>
                   <td className="rd-dim">{fmt(i.dueAt)}</td>
-                  <td><a href={`/api/invoices/${i.id}/pdf`} target="_blank" rel="noreferrer" style={{ color: "var(--nj2-brand-600,#A2451F)", fontWeight: 600, textDecoration: "none" }}>PDF ↗</a></td>
+                  <td><a href={`/api/invoices/${i.id}/pdf`} target="_blank" rel="noreferrer" className="nj2-btn nj2-btn-secondary">PDF ↗</a></td>
                 </tr>
               ))}
             </tbody>

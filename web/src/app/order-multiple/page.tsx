@@ -13,7 +13,7 @@ export default async function BulkOrderPage() {
   const session=await auth();
   const membership=session?.user.role==="CUSTOMER"?await getCurrentMembership(session.user.id):null;
   return <div className="rd-dash">
-    <header className="rd-dash-header"><div className="rd-dash-header-inner">
+    <header className="rd-dash-header rd-bulk-header"><div className="rd-dash-header-inner">
       <Link href="/" className="rd-dash-brand"><RoofMark size={24}/><span className="rd-dash-brand-roof">roof</span><span className="rd-dash-brand-drafts">drafts</span></Link>
       <Link href={session?.user?"/dashboard":"/"} className="rd-dash-user">{session?.user?"Your reports":"Home"}</Link>
     </div></header>
