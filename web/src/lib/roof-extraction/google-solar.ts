@@ -1,6 +1,4 @@
-// Google Solar API extractor (Phase 2 path). Geocodes the address, calls Solar
-// buildingInsights, and maps roof segments → a draft RoofModel. Needs GOOGLE_SOLAR_API_KEY.
-// `solarToRoofModel` is a pure function (exported for tests).
+// Retired Google Solar adapter. Pure geometry conversion is retained for existing synthetic tests.
 import type { RoofModel, Vec3, Edge } from "@/lib/roofcalc";
 import type { ExtractedRoof, RoofExtractor } from "./types";
 
@@ -53,50 +51,11 @@ export function solarToRoofModel(segments: SolarRoofSegment[], name = "Google So
   return { name, v, facets, edges };
 }
 
-function confidenceFromQuality(q?: string): number {
-  switch ((q ?? "").toUpperCase()) {
-    case "HIGH": return 0.9;
-    case "MEDIUM": return 0.78;
-    case "LOW": return 0.62;
-    default: return 0.7;
-  }
-}
-
+/** Retained for compatibility with tests and historic references. Network calls are disabled. */
 export class GoogleSolarExtractor implements RoofExtractor {
   readonly source = "google-solar";
-  constructor(private apiKey: string) {}
-
-  async extract(address: string): Promise<ExtractedRoof> {
-    // 1. Geocode address → lat/lng.
-    const geoRes = await fetch(
-      `https://maps.googleapis.com/maps/api/geocode/json?address=${encodeURIComponent(address)}&key=${this.apiKey}`
-    );
-    const geo = await geoRes.json();
-    const loc = geo?.results?.[0]?.geometry?.location;
-    if (!loc) throw new Error("Solar extractor: address could not be geocoded.");
-
-    // 2. Solar buildingInsights findClosest.
-    const solarRes = await fetch(
-      `https://solar.googleapis.com/v1/buildingInsights:findClosest?location.latitude=${loc.lat}&location.longitude=${loc.lng}&key=${this.apiKey}`
-    );
-    if (!solarRes.ok) throw new Error(`Solar API ${solarRes.status}`);
-    const insights = await solarRes.json();
-    const solar = insights?.solarPotential;
-    const segs: SolarRoofSegment[] = (solar?.roofSegmentStats ?? []).map(
-      (r: { pitchDegrees?: number; azimuthDegrees?: number; stats?: { areaMeters2?: number } }) => ({
-        pitchDegrees: r.pitchDegrees ?? 20,
-        azimuthDegrees: r.azimuthDegrees ?? 180,
-        areaMeters2: r.stats?.areaMeters2 ?? 0,
-      })
-    ).filter((s: SolarRoofSegment) => s.areaMeters2 > 0);
-
-    if (segs.length === 0) throw new Error("Solar extractor: no roof segments returned.");
-
-    return {
-      model: solarToRoofModel(segs),
-      confidence: confidenceFromQuality(insights?.imageryQuality),
-      source: this.source,
-      isMock: false,
-    };
+  constructor(_apiKey: string) {}
+  async extract(_address: string): Promise<ExtractedRoof> {
+    throw new Error("Google Solar extraction is disabled for unauthorized general roofing measurements.");
   }
 }

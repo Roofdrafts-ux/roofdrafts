@@ -12,6 +12,7 @@ const LINKS: [string, string][] = [
   ["Coverage", "#coverage"],
   ["Pricing", "#pricing"],
   ["FAQ", "#faq"],
+  ["Free tools", "/tools"],
 ];
 
 export function Nav() {

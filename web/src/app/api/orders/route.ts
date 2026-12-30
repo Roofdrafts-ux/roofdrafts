@@ -10,6 +10,7 @@ import { rateLimit } from "@/lib/rate-limit";
 /** GET /api/orders — list the active org's orders (newest first). */
 export async function GET() {
   const session = await auth();
+  if(session?.user && ["VENDOR","QC_REVIEWER"].includes(session.user.role)) return NextResponse.json({error:"Forbidden"},{status:403});
   if (!session?.user) {
     return NextResponse.json({ error: "Unauthenticated" }, { status: 401 });
   }
@@ -18,7 +19,7 @@ export async function GET() {
   const orders = await prisma.order.findMany({
     where: membership
       ? { organizationId: membership.organizationId }
-      : { userId: session.user.id },
+      : { userId: session.user.id, organizationId: null },
     orderBy: { createdAt: "desc" },
     include: { deliverables: true },
   });
@@ -29,6 +30,7 @@ export async function GET() {
 /** POST /api/orders — create a new order for the signed-in user. */
 export async function POST(req: NextRequest) {
   const session = await auth();
+  if(session?.user && ["VENDOR","QC_REVIEWER"].includes(session.user.role)) return NextResponse.json({error:"Forbidden"},{status:403});
   if (!session?.user) {
     return NextResponse.json({ error: "Unauthenticated" }, { status: 401 });
   }
@@ -44,7 +46,7 @@ export async function POST(req: NextRequest) {
   }
 
   const body = await req.json().catch(() => null);
-  if (!body) {
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
     return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
   }
 
@@ -56,6 +58,10 @@ export async function POST(req: NextRequest) {
     turnaround,
     notes,
   } = body as Record<string, string | undefined>;
+
+  if ([address,city,unit,rtype,turnaround,notes].some(value=>value!==undefined && typeof value!=="string")) {
+    return NextResponse.json({error:"Expected text order fields."},{status:400});
+  }
 
   // Optional map pin from the order form. Stored only when both are valid numbers.
   const latN = Number((body as Record<string, unknown>).lat);

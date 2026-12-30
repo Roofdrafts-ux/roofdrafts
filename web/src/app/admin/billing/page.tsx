@@ -1,5 +1,7 @@
 import { requireRole } from "@/lib/auth-helpers";
 import { prisma } from "@/lib/prisma";
+import { monthlyUnbilledOrders } from "@/lib/billing";
+import { billingMonthAt, billingPeriod, defaultClosedMonth, invoiceBillingMonth } from "@/lib/monthly-billing-policy";
 
 import { BillingConsole } from "@/components/admin/BillingConsole";
 
@@ -9,7 +11,7 @@ import { AdminNav } from "@/components/admin/AdminNav";
 export const metadata = { title: "Billing — Roofdrafts admin" };
 export const dynamic = "force-dynamic";
 
-export default async function AdminBillingPage() {
+export default async function AdminBillingPage({searchParams}: {searchParams:Promise<{month?:string|string[]}>}) {
   const session = await requireRole("ADMIN");
 
   const companies = await prisma.organization.findMany({
@@ -17,17 +19,17 @@ export default async function AdminBillingPage() {
     select: { id: true, name: true },
     orderBy: { name: "asc" },
   });
-  const grouped = await prisma.order.groupBy({
-    by: ["organizationId"],
-    where: {
-      organizationId: { in: companies.map((c) => c.id) },
-      invoiceId: null,
-      paymentStatus: { not: "PAID" },
-    },
-    _count: { _all: true },
-    _sum: { priceUsd: true },
-  });
-  const byOrg = new Map(grouped.map((g) => [g.organizationId, { count: g._count._all, total: g._sum.priceUsd ?? 0 }]));
+  const now = new Date();
+  const currentMonth = billingMonthAt(now);
+  const requested = (await searchParams).month;
+  const parsed = billingPeriod(requested);
+  const period = parsed && parsed.start <= now ? parsed : billingPeriod(defaultClosedMonth(now))!;
+  const ready = await monthlyUnbilledOrders(companies.map(c=>c.id), period);
+  const byOrg = new Map<string,{count:number;total:number}>();
+  for (const item of ready) {
+    const stats = byOrg.get(item.organizationId) ?? { count: 0, total: 0 };
+    byOrg.set(item.organizationId, { count: stats.count + 1, total: stats.total + item.priceUsd });
+  }
   const companyRows = companies.map((c) => ({
     id: c.id,
     name: c.name,
@@ -47,19 +49,25 @@ export default async function AdminBillingPage() {
     totalUsd: i.totalUsd,
     orderCount: i._count.orders,
     createdAt: i.createdAt.toISOString(),
+    billingMonth: invoiceBillingMonth(i.notes),
   }));
 
   return (
     <div className="rd-admin">
       <AdminNav active="billing" user={session.user.name ?? session.user.email} />
 
-      <main className="rd-admin-main">
+      <main className="rd-admin-main" id="admin-content" tabIndex={-1}>
+        <p className="rd-admin-kicker">Customers & finance</p>
         <h1 className="rd-admin-h1">Billing</h1>
         <p className="rd-admin-empty" style={{ marginTop: -8, marginBottom: 24 }}>
-          Companies are billed by consolidated invoice. Generate an invoice to roll up their unbilled
-          orders, then send and mark paid. Individual customers pay per report at checkout.
+          Completed company orders accrue in the month they are delivered. A PDF plus an editable sketch
+          counts only after both are delivered. Review one draft per closed month before sending it.
         </p>
-        <BillingConsole companies={companyRows} invoices={invoiceRows} />
+        <form action="/admin/billing" method="get" style={{ display: "flex", gap: 12, alignItems: "end", flexWrap: "wrap", marginBottom: 20 }}>
+          <label>Billing month (Central time)<br/><input type="month" name="month" required defaultValue={period.month} max={currentMonth}/></label>
+          <button type="submit" className="nj2-btn nj2-btn-sm">View month</button>
+        </form>
+        <BillingConsole companies={companyRows} invoices={invoiceRows} month={period.month} closed={period.end <= now} />
       </main>
     </div>
   );

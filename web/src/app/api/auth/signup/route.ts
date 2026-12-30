@@ -2,46 +2,14 @@ import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { rateLimit, clientIp } from "@/lib/rate-limit";
-import { getEmailer } from "@/lib/email";
-import { getEmails, getSetting } from "@/lib/settings";
+import { getSetting } from "@/lib/settings";
 import { writeAudit } from "@/lib/audit";
-import { createOrgForUser } from "@/lib/org";
 import { sendVerificationEmail } from "@/lib/account";
+import { alertNewAccount } from "@/lib/account-alerts";
+import { isReservedTestEmail } from "@/lib/test-account";
 
 const ACCOUNT_TYPES = new Set(["individual", "company"]);
 const VOLUMES = new Set(["1-5", "5-20", "20+"]);
-
-/** Notify the team about a new company lead (best-effort; never blocks signup). */
-async function alertCompanyLead(lead: {
-  name?: string | null;
-  email: string;
-  companyName?: string | null;
-  monthlyVolume?: string | null;
-}): Promise<void> {
-  try {
-    const recipients = await getEmails("lead_alert_emails");
-    if (recipients.length === 0) return;
-
-    const rows = [
-      ["Name", lead.name ?? "—"],
-      ["Email", lead.email],
-      ["Company", lead.companyName ?? "—"],
-      ["Monthly volume", lead.monthlyVolume ?? "—"],
-    ];
-    const subject = `New company lead: ${lead.companyName || lead.name || lead.email}`;
-    const html =
-      `<h2 style="font-family:sans-serif">New Roofdrafts company signup</h2>` +
-      `<table style="font-family:sans-serif;border-collapse:collapse">` +
-      rows.map(([k, v]) => `<tr><td style="padding:4px 12px 4px 0;color:#777">${k}</td><td style="padding:4px 0"><b>${v}</b></td></tr>`).join("") +
-      `</table><p style="font-family:sans-serif;color:#777">Follow up promptly — high-volume accounts are the priority lane.</p>`;
-    const text = rows.map(([k, v]) => `${k}: ${v}`).join("\n");
-
-    const emailer = getEmailer();
-    await Promise.all(recipients.map((to) => emailer.send({ to, subject, html, text })));
-  } catch (e) {
-    console.warn(`[signup] lead alert failed: ${(e as Error).message}`);
-  }
-}
 
 export async function POST(req: NextRequest) {
   try {
@@ -97,16 +65,32 @@ export async function POST(req: NextRequest) {
       .filter(Boolean);
     const role = bootstrapAdmins.includes(email.toLowerCase()) ? "ADMIN" : "CUSTOMER";
 
+    const orgName = company || name?.trim() || email.split("@")[0];
+    const ip =
+      req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
+      req.headers.get("x-real-ip") ??
+      "unknown";
+    const ua = req.headers.get("user-agent") ?? "unknown";
+
+    // Prisma nested writes commit all required signup records together.
     const user = await prisma.user.create({
       data: {
         email,
         name: name ?? null,
         role,
+        isTestAccount: isReservedTestEmail(email),
         accountType: acct,
         companyName: company,
         monthlyVolume: volume,
         leadStatus: isCompany ? "NEW" : null,
         leadStatusAt: isCompany ? new Date() : null,
+        memberships: {
+          create: {
+            role: "OWNER",
+            organization: { create: { name: orgName, type: isCompany ? "COMPANY" : "INDIVIDUAL" } },
+          },
+        },
+        consentRecords: { create: { type: "terms_v1", ipAddress: ip, userAgent: ua } },
         accounts: {
           create: {
             type: "credentials",
@@ -115,26 +99,6 @@ export async function POST(req: NextRequest) {
             access_token: hash, // hashed password stored here for credentials provider
           },
         },
-      },
-    });
-
-    // Every customer gets an organization (individual = org-of-one; company = multi-member).
-    const orgName = company || name?.trim() || email.split("@")[0];
-    await createOrgForUser(user.id, orgName, isCompany ? "COMPANY" : "INDIVIDUAL");
-
-    // ── Record consent (terms_v1) ─────────────────────────────────
-    const ip =
-      req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-      req.headers.get("x-real-ip") ??
-      "unknown";
-    const ua = req.headers.get("user-agent") ?? "unknown";
-
-    await prisma.consentRecord.create({
-      data: {
-        userId: user.id,
-        type: "terms_v1",
-        ipAddress: ip,
-        userAgent: ua,
       },
     });
 
@@ -155,19 +119,35 @@ export async function POST(req: NextRequest) {
       console.warn(`[signup] verification email failed: ${(e as Error).message}`);
     }
 
-    // Company signups → alert the team for immediate follow-up (best-effort).
-    if (isCompany) {
-      await alertCompanyLead({ name: name ?? null, email, companyName: company, monthlyVolume: volume });
-    }
+    // Staff alerts happen only after the account transaction commits.
+    await alertNewAccount(isCompany ? "company" : "individual", {
+      name: name ?? null, email, companyName: company, monthlyVolume: volume,
+    });
 
     // Booking link for high-volume company leads — resolved server-side (gated, never public).
-    const bookingUrl = isCompany && volume && volume !== "1-5" ? await getSetting("booking_url") : "";
+    const bookingUrl = isCompany && volume && volume !== "1-5"
+      ? await getSetting("booking_url").catch(() => {
+          console.warn("[signup] optional booking link unavailable");
+          return "";
+        })
+      : "";
 
     return NextResponse.json(
       { ok: true, accountType: acct, monthlyVolume: volume, bookingUrl },
       { status: 201 }
     );
   } catch (err) {
+    const e = err as { code?: string; cause?: { originalCode?: string; originalMessage?: string } } | null;
+    const dbCode = e?.cause?.originalCode ?? e?.code ?? "";
+    const unavailable = ["P1001", "P1002", "P1017", "P2024", "08001", "08006", "57P01", "57P03"].includes(dbCode)
+      || (dbCode === "XX000" && /^\(EAUTHQUERY\).*connection to database not available/i.test(e?.cause?.originalMessage ?? ""));
+    if (unavailable) {
+      console.warn("[signup] database temporarily unavailable", dbCode);
+      return NextResponse.json(
+        { error: "Signup is temporarily unavailable. Please try again in a minute." },
+        { status: 503, headers: { "Retry-After": "60" } },
+      );
+    }
     console.error("[signup]", err);
     return NextResponse.json({ error: "Internal server error." }, { status: 500 });
   }

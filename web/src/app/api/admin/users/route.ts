@@ -6,9 +6,10 @@ import { getSessionWithRole } from "@/lib/rbac";
 import { writeAudit } from "@/lib/audit";
 import { getEmailer } from "@/lib/email";
 import { cleanEmail, cleanName, escapeHtml } from "@/lib/chat";
+import { isReservedTestEmail } from "@/lib/test-account";
 
 const APP_URL = process.env.AUTH_URL ?? "http://localhost:3000";
-const ROLES = new Set(["CUSTOMER", "ESTIMATOR", "ADMIN"]);
+const ROLES = new Set(["CUSTOMER", "ESTIMATOR", "VENDOR", "QC_REVIEWER", "ADMIN"]);
 
 /**
  * POST /api/admin/users — admin creates an account directly (team members,
@@ -49,9 +50,10 @@ export async function POST(req: NextRequest) {
       data: {
         email,
         name,
-        role: role as "CUSTOMER" | "ESTIMATOR" | "ADMIN",
+        role: role as "CUSTOMER" | "ESTIMATOR" | "VENDOR" | "QC_REVIEWER" | "ADMIN",
         // Temp password is a handoff, not their chosen one — nudge a change.
         mustChangePassword: true,
+        isTestAccount: raw.isTestAccount === true || isReservedTestEmail(email),
         accounts: {
           create: {
             type: "credentials",
@@ -88,6 +90,11 @@ export async function POST(req: NextRequest) {
     targetId: user.id,
     meta: { email, role },
   });
+
+  // Internal test accounts never send welcome email.
+  if (user.isTestAccount) {
+    return NextResponse.json({ user: { id: user.id, email, name, role }, tempPassword, emailed: false }, { status: 201 });
+  }
 
   // Best-effort welcome email with the temporary password.
   let emailed = false;

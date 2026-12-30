@@ -13,6 +13,9 @@ export default async function GoPage() {
   switch (session.user.role) {
     case "ADMIN":
       redirect("/admin");
+    case "QC_REVIEWER":
+      redirect("/qc");
+    case "VENDOR":
     case "ESTIMATOR":
       redirect("/estimator");
     default:

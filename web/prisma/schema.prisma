@@ -15,6 +15,8 @@ datasource db {
 enum Role {
   CUSTOMER
   ESTIMATOR
+  VENDOR
+  QC_REVIEWER
   ADMIN
 }
 
@@ -107,6 +109,11 @@ model User {
   leadStatusAt   DateTime?
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
+  lastLoginAt    DateTime?
+  loginCount     Int             @default(0)
+  isTestAccount  Boolean         @default(false)
+  marketingEmailOptIn Boolean    @default(false)
+  marketingEmailConsentAt DateTime?
 
   // Auth.js relations
   accounts       Account[]
@@ -114,6 +121,7 @@ model User {
 
   // App relations
   orders         Order[]              @relation("CustomerOrders")
+  reviewedOrders Order[] @relation("ReviewerOrders")
   assignedOrders Order[]              @relation("EstimatorOrders")
   consentRecords ConsentRecord[]
   memberships    OrganizationMember[]
@@ -123,6 +131,7 @@ model User {
   // Admin users list sorts by createdAt; staff lookups filter role; the
   // leads board filters leadStatus.
   @@index([createdAt])
+  @@index([lastLoginAt])
   @@index([role])
   @@index([leadStatus])
   @@map("users")
@@ -215,6 +224,10 @@ model Order {
   stripePaymentIntentId String?
   paidAt                DateTime?
 
+  assignedReviewerId String?
+  qcApprovedById String?
+  qcApprovedAt DateTime?
+  qcApprovedModelAt DateTime?
   assignedEstimatorId String?
   claimedAt           DateTime?
 
@@ -224,11 +237,13 @@ model Order {
   invoiceId      String?
 
   user             User            @relation("CustomerOrders", fields: [userId], references: [id])
+  assignedReviewer User? @relation("ReviewerOrders", fields: [assignedReviewerId], references: [id])
   assignedEstimator User?          @relation("EstimatorOrders", fields: [assignedEstimatorId], references: [id])
   organization     Organization?   @relation(fields: [organizationId], references: [id])
   invoice          Invoice?        @relation(fields: [invoiceId], references: [id])
   roofModel        RoofModel?
   deliverables     Deliverable[]
+  reportRevisions  ReportRevision[]
   consentRecords   ConsentRecord[]
 
   // Hot paths: admin lists sort by createdAt and filter/group by status;
@@ -238,6 +253,7 @@ model Order {
   @@index([organizationId])
   @@index([userId])
   @@index([assignedEstimatorId])
+  @@index([assignedReviewerId])
   @@index([status, slaDueAt])
   @@map("orders")
 }
@@ -270,6 +286,8 @@ model RoofModel {
   confidence   Float?
   /// Extraction source, e.g. "mock", "google-solar".
   source       String?
+  /// Staff attestation for the independently sourced manual geometry.
+  sourceEvidence Json?
   /// Estimator who verified the model (set when saved via the measure tool).
   verifiedById String?
   verifiedAt   DateTime?
@@ -298,6 +316,34 @@ model Deliverable {
   order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
 
   @@map("deliverables")
+}
+
+/// Immutable delivered artifact, distinct from the mutable RoofModel.
+model ReportRevision {
+  id                    String   @id @default(cuid())
+  orderId               String
+  number                Int
+  reportData            Json
+  modelData             Json
+  geometrySha256         String
+  pdf                   Bytes
+  pdfSha256             String
+  geometrySchemaVersion String
+  templateVersion       String
+  provenance            Json
+  verifiedById          String?
+  verifiedAt            DateTime?
+  deliveredById         String?
+  capturedById          String
+  approvalStatus        String
+  origin                String
+  deliveredAt           DateTime?
+  capturedAt            DateTime @default(now())
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  @@unique([orderId, number])
+  @@map("report_revisions")
 }
 
 model ConsentRecord {
@@ -465,4 +511,43 @@ model Invoice {
 
   @@index([organizationId])
   @@map("invoices")
+}
+
+model IntelligenceJob {
+  id String @id @default(cuid())
+  inputHash String @unique
+  orderId String
+  requestedBy String
+  input Json
+  status String @default("QUEUED")
+  priority Int @default(0)
+  attempts Int @default(0)
+  workerId String?
+  leaseToken String?
+  leaseUntil DateTime?
+  result Json?
+  error String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  events IntelligenceEvent[]
+  @@index([status, priority, createdAt])
+  @@map("intelligence_jobs")
+}
+
+model IntelligenceEvent {
+  id String @id @default(cuid())
+  jobId String
+  action String
+  actor String
+  createdAt DateTime @default(now())
+  job IntelligenceJob @relation(fields: [jobId], references: [id], onDelete: Restrict)
+  @@index([jobId, createdAt])
+  @@map("intelligence_events")
+}
+
+model IntelligenceWorker {
+  id String @id
+  model String
+  lastSeen DateTime @default(now())
+  @@map("intelligence_workers")
 }

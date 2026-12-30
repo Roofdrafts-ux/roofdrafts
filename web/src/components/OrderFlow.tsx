@@ -4,10 +4,13 @@
 // Steps: Address → Report → Details → Review → (modeling) → Confirmed
 // ════════════════════════════════════════════════════════════════
 import React, { useState, useRef, useEffect } from "react";
+import { SINGLE_ORDER_DRAFT, SINGLE_ORDER_PATH } from "@/lib/order-resume";
 import { useFocusTrap } from "@/lib/use-focus-trap";
 import { Icon, RoofMark } from "./primitives";
 import { RoofPlanCompact } from "./RoofPlan";
 import { AddressMapPicker } from "./AddressMapPicker";
+
+import {readToolOrderDraft,ROOF_TOOL_ORDER_DRAFT,toolOrderType} from "@/lib/roof-tool-order-handoff";
 
 type OrderData = {
   address: string;
@@ -67,6 +70,27 @@ export function OrderFlow({ open, onClose }: { open: boolean; onClose: () => voi
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [phase, onClose]);
+
+  useEffect(() => {
+    if(!open)return;
+    const query=new URLSearchParams(window.location.search);
+    if(query.get("order")!=="1")return;
+    try {
+      const saved=JSON.parse(sessionStorage.getItem(SINGLE_ORDER_DRAFT)??"null");
+      if (saved && Number.isFinite(saved.at) && Date.now()-saved.at>=0 && Date.now()-saved.at<86400000 && saved.data &&
+          ["address","city","unit","rtype","turnaround","notes","name","company","email","phone"].every(k=>typeof saved.data[k]==="string")) {
+        setData(saved.data);
+        setPin({lat:typeof saved.pin?.lat==="number"?saved.pin.lat:null,lng:typeof saved.pin?.lng==="number"?saved.pin.lng:null});
+        setStep(3);setPhase("form");
+      }else if(query.get("utm_source")==="free_tools"){
+        const rtype=toolOrderType(query.get("type"));
+        const location=readToolOrderDraft(sessionStorage.getItem(ROOF_TOOL_ORDER_DRAFT),Date.now());
+        if(rtype||location)setData(prior=>({...prior,...(rtype?{rtype}:{}),...(location??{})}));
+      }
+      if(query.get("utm_source")==="free_tools")sessionStorage.removeItem(ROOF_TOOL_ORDER_DRAFT);
+      sessionStorage.removeItem(SINGLE_ORDER_DRAFT);
+    }catch{/* unavailable tab storage */}
+  },[open]);
 
   if (!open) return null;
 
@@ -148,10 +172,16 @@ export function OrderFlow({ open, onClose }: { open: boolean; onClose: () => voi
         }),
       });
 
-      // Not signed in → send to sign-in, returning to the dashboard afterward.
+      // Restore the review in this tab, without making an automatic submission.
       if (res.status === 401) {
-        window.location.href =
-          "/auth/signin?callbackUrl=" + encodeURIComponent("/dashboard");
+        try {
+          sessionStorage.setItem(SINGLE_ORDER_DRAFT,JSON.stringify({at:Date.now(),data,pin}));
+        }catch {
+          setSubmitError("Draft storage is unavailable. Sign in in another tab before retrying, so you don’t lose these details.");
+          setPhase("form");
+          return;
+        }
+        window.location.href = "/auth/signin?callbackUrl=" + encodeURIComponent(SINGLE_ORDER_PATH);
         return;
       }
 
@@ -321,6 +351,9 @@ export function OrderFlow({ open, onClose }: { open: boolean; onClose: () => voi
               className="tp-scroll"
               style={{ padding: "24px 22px", overflowY: "auto", flex: 1 }}
             >
+              {step === 0 && <p style={{fontSize:13,margin:"0 0 14px"}}>
+                An account is required before placing an order. <a href="/order-multiple" style={{textDecoration:"underline"}}>Ordering more than one roof?</a>
+              </p>}
               {/* STEP 0 — ADDRESS */}
               {step === 0 && (
                 <div>

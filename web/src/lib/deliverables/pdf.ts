@@ -36,7 +36,7 @@ export const pdfExporter: Exporter = {
     text("drafts", M + bold.widthOfTextAtSize("roof", 20), y, 20, bold, INK2);
     text("ROOF MEASUREMENT REPORT", width - M - 188, y + 4, 9, bold, INK2);
     y -= 14;
-    text(`Report ${data.displayId}`, width - M - 188, y, 9, font, INK2);
+    text(`Report ${data.displayId}${data.revisionNumber? ` · R${data.revisionNumber}`:""}`, width - M - 188, y, 9, font, INK2);
     y -= 22;
     page.drawLine({ start: { x: M, y }, end: { x: width - M, y }, thickness: 1, color: CLAY });
     y -= 26;
@@ -143,6 +143,11 @@ export const pdfExporter: Exporter = {
       font,
       INK2
     );
+
+    if(data.reportNotice){
+      const notice=data.reportNotice==="RETROSPECTIVE"?"RETROSPECTIVELY GENERATED - ORIGINAL NOT VERIFIED":"WORKING DRAFT - NOT FOR DELIVERY";
+      text(notice,M,M+4,9,bold,CLAY);
+    }
 
     // ── MOCK watermark (diagonal, repeated) ──
     if (data.isMock) {

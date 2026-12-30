@@ -1,11 +1,23 @@
 import "server-only";
 import { prisma } from "./prisma";
 import { getEmailer, notifyOrderEvent } from "./email";
+import { renderStaffAlert } from "./email/staff-templates";
 import { getBool, getEmails } from "./settings";
 import { TURNAROUND_LABEL } from "./pricing";
 import { escapeHtml } from "./chat";
 import { rateLimit } from "./rate-limit";
 import type { OrderEmailEvent } from "./email/types";
+import { ORDER_STAFF_ALERT, staffAlertOutcome, type StaffAlertStatus } from "./staff-alert-status";
+
+async function recordStaffAlert(orderIds: string[], status: StaffAlertStatus) {
+  if (!orderIds.length) return;
+  try {
+    await prisma.auditLog.createMany({
+      data: orderIds.map(targetId=>({action:ORDER_STAFF_ALERT,targetType:"order",targetId,meta:{status}})),
+    });
+  } catch { console.warn("[notify] could not record staff alert status"); }
+}
+
 
 const APP_URL = process.env.AUTH_URL ?? "http://localhost:3000";
 
@@ -48,14 +60,14 @@ export async function alertNewOrder(orderId: string): Promise<void> {
   try {
     let recipients = await getEmails("order_alert_emails");
     if (recipients.length === 0) recipients = await getEmails("lead_alert_emails");
-    if (recipients.length === 0) return;
+    if (recipients.length === 0) return recordStaffAlert([orderId],"no_recipient");
 
     // Same per-instance ceiling pattern as chat alerts: an order-creation
     // flood must not become a staff-inbox flood / email bill.
     const cap = rateLimit("order:alerts:global", 30, 3_600_000);
     if (!cap.ok) {
       console.warn("[notify] new-order alert cap reached — suppressing staff email");
-      return;
+      return recordStaffAlert([orderId],"throttled");
     }
 
     const order = await prisma.order.findUnique({
@@ -70,25 +82,49 @@ export async function alertNewOrder(orderId: string): Promise<void> {
     const ordersUrl = `${APP_URL}/admin/orders`;
 
     const emailer = getEmailer();
-    await Promise.all(
+    const outcomes = await Promise.allSettled(
       recipients.map((to) =>
-        emailer.send({
-          to,
-          subject: `🏠 New order ${order.displayId} — ${who.slice(0, 60)}`,
-          text:
-            `${who} placed ${order.displayId}\n\n` +
-            `Address: ${order.address}\nType: ${order.reportType} · ${eta}\nPrice: ${price}\n\n` +
-            `Manage: ${ordersUrl}`,
-          html:
-            `<p><b>${escapeHtml(who)}</b> placed <b>${escapeHtml(order.displayId)}</b></p>` +
-            `<p>Address: ${escapeHtml(order.address)}<br/>` +
-            `Type: ${escapeHtml(order.reportType)} · ${escapeHtml(eta)}<br/>` +
-            `Price: ${price}</p>` +
-            `<p><a href="${ordersUrl}">Open the orders console</a></p>`,
-        })
+        emailer.send(renderStaffAlert({
+          to, subject:"New RoofDrafts order "+order.displayId, category:"Order activity",
+          title:"New order "+order.displayId, summary:who+" submitted a roof order.",
+          details:[["Property",order.address],["Report",order.reportType+" · "+eta],["Quoted price",price]],
+          url:ordersUrl,action:"View new orders",
+        }))
       )
     );
+    await recordStaffAlert([orderId],staffAlertOutcome(outcomes));
   } catch (e) {
+    await recordStaffAlert([orderId],"not_confirmed");
     console.warn(`[notify] new-order alert for ${orderId} threw: ${(e as Error).message}`);
+  }
+}
+
+/** One staff alert and one customer receipt per committed batch, never on replay. */
+export async function alertBulkOrders(displayIds: string[], customer: string, email: string | null, orderIds: string[]): Promise<void> {
+  try {
+    let staff = await getEmails("order_alert_emails");
+    if (!staff.length) staff = await getEmails("lead_alert_emails");
+    const wantsReceipt = !!email && await getBool("order_emails_enabled");
+    const sender = getEmailer();
+    const label = displayIds.length + (displayIds.length===1 ? " roof order" : " roof orders");
+    const ids = displayIds.join(", ");
+    const ceiling = rateLimit("order:alerts:global", 30, 3_600_000);
+    const notes: ReturnType<typeof sender.send>[] = [];
+    if (ceiling.ok) for(const to of staff) notes.push(sender.send(renderStaffAlert({
+      to,subject:"New Roofdrafts batch: "+label,category:"Order activity",title:"New batch: "+label,
+      summary:customer+" submitted "+label+".",details:[["Order numbers",ids]],url:APP_URL+"/admin/orders",action:"View batch orders",
+    })));
+    const teamCount=notes.length;
+    if(wantsReceipt && email) notes.push(sender.send({
+      to:email,subject:"Roofdrafts received your " + label,
+      text:"Orders received: " + ids + "\nNo payment was taken at submission.\nView: " + APP_URL + "/dashboard",
+      html:"<p>Orders received: " + escapeHtml(ids) + "</p><p>No payment was taken at submission.</p><p><a href=\"" + escapeHtml(APP_URL+"/dashboard") + "\">Your reports</a></p>"
+    }));
+    const outcomes=await Promise.allSettled(notes);
+    await recordStaffAlert(orderIds,!staff.length ? "no_recipient" : !ceiling.ok ? "throttled" : staffAlertOutcome(outcomes.slice(0,teamCount)));
+    if(outcomes.some(x=>x.status==="rejected" || !x.value.ok)) console.warn("[bulk notify] one or more batch notifications failed");
+  }catch{
+    await recordStaffAlert(orderIds,"not_confirmed");
+    console.warn("[bulk notify] unable to send batch notifications");
   }
 }

@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { isOrderCallback, sameOriginResume } from "@/lib/order-resume";
 import { RoofMark } from "@/components/primitives";
 
 type AccountType = "individual" | "company";
@@ -25,6 +26,11 @@ export default function SignUpPage() {
   const [loading, setLoading] = useState(false);
   const [bookingLead, setBookingLead] = useState(false);
   const [bookingUrl, setBookingUrl] = useState("");
+  const [resumeUrl,setResumeUrl] = useState("");
+  useEffect(() => {
+    const next=new URLSearchParams(window.location.search).get("callbackUrl");
+    if(isOrderCallback(next)) setResumeUrl(next);
+  },[]);
 
   const isCompany = accountType === "company";
 
@@ -60,7 +66,7 @@ export default function SignUpPage() {
     const signInRes = await signIn("credentials", { email, password, redirect: false });
     if (signInRes?.error) {
       // Account created but auto sign-in failed — send them to sign in explicitly.
-      router.push("/auth/signin");
+      router.push(resumeUrl ? "/auth/signin?callbackUrl="+encodeURIComponent(resumeUrl) : "/auth/signin");
       return;
     }
 
@@ -72,7 +78,7 @@ export default function SignUpPage() {
       setBookingLead(true);
       setLoading(false);
     } else {
-      router.push(callbackUrl);
+      router.push(sameOriginResume(callbackUrl, window.location.origin));
     }
   }
 
@@ -116,9 +122,9 @@ export default function SignUpPage() {
             type="button"
             className="nj2-btn nj2-btn-lg rd-auth-submit"
             style={{ marginTop: 10, background: "transparent", color: "var(--tp-accent, #BE5630)", border: "1px solid var(--tp-accent, #BE5630)" }}
-            onClick={() => router.push("/dashboard")}
+            onClick={() => router.push(resumeUrl || "/dashboard")}
           >
-            Continue to dashboard
+            {resumeUrl ? "Continue to your order" : "Continue to dashboard"}
           </button>
         </div>
       </div>
@@ -279,7 +285,7 @@ export default function SignUpPage() {
 
         <p className="rd-auth-footer">
           Already have an account?{" "}
-          <Link href="/auth/signin" className="rd-auth-link">Sign in</Link>
+          <Link href={resumeUrl?"/auth/signin?callbackUrl="+encodeURIComponent(resumeUrl):"/auth/signin"} className="rd-auth-link">Sign in</Link>
         </p>
         <p className="rd-auth-trust">PDF measurement reports · 6–10 hr target turnaround · volume pricing</p>
       </div>

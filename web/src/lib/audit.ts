@@ -1,5 +1,6 @@
 import "server-only";
 import { prisma } from "./prisma";
+import type { Prisma } from "@/generated/prisma/client";
 
 export interface AuditInput {
   actorId?: string | null;
@@ -12,10 +13,10 @@ export interface AuditInput {
   ip?: string | null;
 }
 
-/** Append an audit record. Best-effort: never throws into the caller's flow. */
-export async function writeAudit(a: AuditInput): Promise<void> {
+/** Append an audit record. Existing standalone callers remain best-effort; transactional callers fail closed. */
+export async function writeAudit(a: AuditInput, tx?:Prisma.TransactionClient): Promise<void> {
   try {
-    await prisma.auditLog.create({
+    await (tx??prisma).auditLog.create({
       data: {
         actorId: a.actorId ?? null,
         actorEmail: a.actorEmail ?? null,
@@ -27,6 +28,7 @@ export async function writeAudit(a: AuditInput): Promise<void> {
       },
     });
   } catch (e) {
+    if(tx)throw e;
     console.warn(`[audit] ${a.action} failed: ${(e as Error).message}`);
   }
 }

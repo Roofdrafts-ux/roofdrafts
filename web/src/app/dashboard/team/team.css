@@ -1,0 +1,22 @@
+.rd-team{display:grid;gap:1rem;max-width:70rem;margin:1.3rem 0 2rem}
+.rd-team-heading{display:flex;justify-content:space-between;gap:1rem;align-items:flex-end;flex-wrap:wrap}
+.rd-team-heading nav,.rd-team-actions{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem}
+.rd-team-panel{min-width:0;background:#fff;border:1px solid #e4e7ec;border-radius:14px;padding:clamp(1rem,3vw,1.5rem)}
+.rd-team-panel h2{color:#142137;font-size:1.1rem;margin:0 0 .35rem}
+.rd-team-panel p,.rd-team-person span{color:#49586d;font-size:.875rem;margin:0}
+.rd-team-invite{display:grid;grid-template-columns:minmax(0,1fr) minmax(8rem,12rem) max-content;gap:.75rem;align-items:end;margin-top:1rem}
+.rd-team-invite label{display:grid;gap:.35rem;font-weight:600;font-size:.875rem}
+.rd-team input,.rd-team select{padding:.55rem .65rem;width:100%;min-height:2.5rem;border:1px solid #b7c2d0;border-radius:8px;background:#fff;color:#142137;font:inherit;font-size:.875rem}
+.rd-team-actions select{width:auto}
+.rd-team :is(button,select,input):focus-visible,.rd-team-heading a:focus-visible{outline:2px solid #97502a;outline-offset:2px}
+.rd-team-list{margin:1rem 0 0;padding:0;list-style:none;border-top:1px solid #e4e7ec}
+.rd-team-list li{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem;min-width:0;border-bottom:1px solid #e4e7ec;padding:.85rem 0}
+.rd-team-list li:last-child{border-bottom:0;padding-bottom:0}
+.rd-team-person{flex:1 1 14rem;min-width:0;overflow-wrap:anywhere;display:grid;gap:.18rem;color:#142137}
+.rd-team-badge{background:#eef2f7;color:#263953;border-radius:99px;padding:.26rem .62rem;font-weight:600;font-size:.78rem}
+.rd-team-text-action{border:1px solid #e3beb3;background:#fff;color:#913a2b;border-radius:8px;padding:.5rem .65rem;font:inherit;font-size:.8rem;cursor:pointer}
+.rd-team button:disabled{opacity:.55;cursor:not-allowed}
+.rd-team-feedback:not(:has(p:not(:empty))){margin-block:-.5rem}
+.rd-team-feedback p{margin:0;color:#136445}
+.rd-team-feedback [role=alert]{color:#913a2b}
+@media (max-width:575px){.rd-team-invite{grid-template-columns:1fr}.rd-team-list li .rd-team-person{flex-basis:100%}}

@@ -23,9 +23,19 @@ export interface SettingDef {
 
 export const SETTINGS: SettingDef[] = [
   {
+    key: "account_alert_emails",
+    label: "New-account alert recipients",
+    description: "Notifies staff when someone first signs up with a password or Google. Returning sign-ins do not send an alert.",
+    type: "emails",
+    group: "Notifications",
+    envFallback: "ACCOUNT_ALERT_EMAILS",
+    default: "",
+    placeholder: "niel@roofdrafts.com",
+  },
+  {
     key: "lead_alert_emails",
-    label: "Lead-alert recipients",
-    description: "Comma-separated inboxes notified when a company signs up.",
+    label: "Company lead recipients",
+    description: "Receives company details on password signups. An inbox also on the new-account list receives only one alert.",
     type: "emails",
     group: "Notifications",
     envFallback: "LEAD_ALERT_EMAILS",
@@ -45,7 +55,7 @@ export const SETTINGS: SettingDef[] = [
   },
   {
     key: "order_alert_emails",
-    label: "Order-alert recipients",
+    label: "New-order alert recipients",
     description:
       "Comma-separated inboxes notified when any new order is placed. Falls back to the lead-alert recipients when empty.",
     type: "emails",

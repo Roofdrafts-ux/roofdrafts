@@ -695,6 +695,7 @@ export function CTAFooter() {
         ["How it works", "#how"],
         ["Coverage", "#coverage"],
         ["Pricing", "#pricing"],
+        ["Free tools", "/tools"],
         ["Contact", "mailto:support@roofdrafts.com"],
       ],
     ],

@@ -1,0 +1,16 @@
+.rd-companies .rd-company-search { margin-block: 1.25rem; }
+.rd-companies .rd-company-search label { display: block; font-weight: 650; margin-block-end: .4rem; }
+.rd-companies .rd-company-links { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem 1rem; margin-block: .75rem; }
+.rd-companies .rd-company-search input {
+  min-width: 0; width: min(100%, 24rem); border: 1px solid #cbd5e1;
+  border-radius: .45rem; padding: .55rem .75rem; background: #fff; color: #0f172a;
+}
+.rd-companies a { font-weight: 650; text-decoration: underline; text-underline-offset: .18em; overflow-wrap: anywhere; }
+.rd-companies :is(a, input, button, [tabindex="0"]):focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+.rd-companies .rd-admin-table tbody th { text-align: left; overflow-wrap: anywhere; padding: .65rem .85rem; }
+.rd-companies .rd-admin-table td { overflow-wrap: anywhere; }
+.rd-companies .rd-company-block { margin-block: 1.7rem; }
+.rd-companies .rd-company-block h2 { margin-block: 0 .6rem; font-size: 1.2rem; }
+.rd-companies .rd-company-stats { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,8.5rem),1fr)); gap: .65rem; margin-block: .5rem 1rem; }
+.rd-companies .rd-company-stats > div { padding: .7rem; border: 1px solid #e2e8f0; background: #fff; border-radius: .45rem; min-width: 0; }
+.rd-companies .rd-company-stats dd { margin: .25rem 0 0; font-size: 1.15rem; font-weight: 650; }

@@ -9,9 +9,9 @@ interface Deliverable {
 }
 
 const LABEL: Record<string, string> = {
-  PDF: "PDF",
-  XACTIMATE_ESX: "ESX",
-  XML: "XML",
+  PDF: "Latest report PDF",
+  XACTIMATE_ESX: "ESX draft (staff only)",
+  XML: "Internal XML",
 };
 
 export function DeliverablesPanel({
@@ -52,7 +52,7 @@ export function DeliverablesPanel({
           disabled={busy || !hasModel}
           title={hasModel ? "" : "Save a roof model first"}
         >
-          {busy ? "Generating…" : deliverables.length ? "Regenerate" : "Generate"}
+          {busy ? "Preparing…" : "Prepare PDF"}
         </button>
       </div>
 
@@ -62,9 +62,10 @@ export function DeliverablesPanel({
         </div>
       )}
 
+      {hasModel&&<p><a className="rd-file-btn" href={`/api/orders/${orderId}/deliverables/pdf?draft=1`} target="_blank" rel="noreferrer">Preview working draft</a></p>}
       {deliverables.length === 0 ? (
         <p className="rd-deliv-empty">
-          {hasModel ? "No files yet — generate the set." : "Save a roof model to enable generation."}
+          {hasModel ? "No online PDF yet. Editable sketches require a separate verified handoff." : "Save a roof model to enable generation."}
         </p>
       ) : (
         <div className="rd-deliv-files">

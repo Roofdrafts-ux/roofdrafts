@@ -71,6 +71,7 @@ export async function sendPasswordResetEmail(user: { id: string; email: string; 
   const url = `${APP_URL}/auth/reset?token=${encodeURIComponent(raw)}`;
   const res = await getEmailer().send(renderPasswordResetEmail(user.email, user.name, url));
   if (!res.ok) console.warn(`[account] reset email to ${user.email} failed: ${res.error}`);
+  return res;
 }
 
 /** Mint a verification token and email the link. Best-effort; logs on failure. */

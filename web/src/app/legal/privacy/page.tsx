@@ -24,7 +24,20 @@ export default function PrivacyPage() {
         <h2>2. How we use it</h2>
         <p>
           To produce and deliver your reports, process payments, send transactional email about
-          your orders, and meet legal and accounting obligations.
+          your orders, and meet legal and accounting obligations. We record successful sign-in timestamps and counts for account activity and service administration. Optional product and offer emails require your explicit preference, which you can change in Account & security.
+        </p>
+        <h2>Free tools and optional report requests</h2>
+        <p>
+          Estimate files, extracted photos and CSV exports are processed on your device. We do not
+          receive the original file or its embedded customer, claim or pricing records. Using a
+          calculator or opening a file does not send a report request.
+        </p>
+        <p>
+          If you choose to submit a report request, we use the property and contact details
+          you provide, the requested report type, target timing and any notes to respond.
+          Please do not enter claim numbers, insured names or estimate pricing in the form.
+          The request is not a placed order or a payment. Contact support@roofdrafts.com
+          for questions or to request deletion, subject to applicable record requirements.
         </p>
         <h2>3. Sharing</h2>
         <p>

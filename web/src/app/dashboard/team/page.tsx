@@ -1,10 +1,9 @@
 import { requireOrg, orgAtLeast } from "@/lib/org";
 import { prisma } from "@/lib/prisma";
-import { SignOutButton } from "@/components/dashboard/SignOutButton";
+import { ClientPortalNav } from "@/components/dashboard/ClientPortalNav";
 import { TeamManager } from "@/components/dashboard/TeamManager";
-import Link from "next/link";
 import "../dashboard.css";
-import { RoofMark } from "@/components/primitives";
+
 
 export const metadata = { title: "Team — Roofdrafts" };
 export const dynamic = "force-dynamic";
@@ -37,22 +36,8 @@ export default async function TeamPage() {
 
   return (
     <div className="rd-dash">
-      <header className="rd-dash-header">
-        <div className="rd-dash-header-inner">
-          <Link href="/dashboard" className="rd-dash-brand">
-            <RoofMark size={24} />
-            <span className="rd-dash-brand-roof">roof</span>
-            <span className="rd-dash-brand-drafts">drafts</span>
-          </Link>
-          <div className="rd-dash-header-right">
-            <Link href="/dashboard" className="rd-dash-user" style={{ textDecoration: "none" }}>← Reports</Link>
-            <span className="rd-dash-user">{session.user.name ?? session.user.email}</span>
-            <SignOutButton />
-          </div>
-        </div>
-      </header>
-
-      <main className="rd-dash-main">
+      <ClientPortalNav active="team" membership={membership} user={session.user.name??session.user.email}/>
+      <main className="rd-dash-main" id="client-main" tabIndex={-1}>
         <h1 className="rd-dash-h1">{membership.orgName} · Team</h1>
         <p className="rd-dash-sub" style={{ marginBottom: 24 }}>
           {canManage

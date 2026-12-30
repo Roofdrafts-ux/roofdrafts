@@ -7,10 +7,12 @@ export function AssignSelect({
   orderId,
   current,
   estimators,
+  reviewer=false,
 }: {
   orderId: string;
   current: string | null;
   estimators: { id: string; label: string }[];
+  reviewer?: boolean;
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -20,7 +22,7 @@ export function AssignSelect({
     const res = await fetch(`/api/admin/orders/${orderId}/assign`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ estimatorId: estimatorId || null }),
+      body: JSON.stringify(reviewer?{reviewerId:estimatorId||null}:{estimatorId:estimatorId||null}),
     });
     setBusy(false);
     if (res.ok) router.refresh();
@@ -28,6 +30,7 @@ export function AssignSelect({
 
   return (
     <select
+      aria-label={reviewer?"Assign QC reviewer":"Assign drafter"}
       value={current ?? ""}
       disabled={busy}
       onChange={(e) => change(e.target.value)}

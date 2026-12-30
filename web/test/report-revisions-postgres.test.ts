@@ -1,0 +1,163 @@
+import { expect,it,vi } from "vitest";
+import { createHash } from "node:crypto";
+import { NextRequest } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { MODEL_GABLE } from "@/lib/roofcalc";
+import { PUT } from "@/app/api/orders/[orderId]/roof-model/route";
+import { PATCH } from "@/app/api/orders/[orderId]/status/route";
+import { POST as prepare } from "@/app/api/orders/[orderId]/deliverables/route";
+import { POST as revise } from "@/app/api/orders/[orderId]/revision/route";
+import { GET } from "@/app/api/orders/[orderId]/deliverables/[kind]/route";
+
+const mock=vi.hoisted(()=>({id:"",role:"ESTIMATOR",fail:false}));
+vi.mock("@/lib/auth",()=>({auth:async()=>({user:{id:mock.id,role:mock.role,email:"fixture@example.test"}})}));
+vi.mock("@/lib/rbac",()=>({getSessionWithRole:async(role:string)=>mock.role==="CUSTOMER"||(role==="ADMIN"&&mock.role!=="ADMIN")?null:{user:{id:mock.id,role:mock.role,email:"fixture@example.test"}}}));
+vi.mock("@/lib/notify",()=>({notifyForOrder:async()=>{}}));
+vi.mock("@/lib/settings",()=>({getEmails:async()=>[]}));
+vi.mock("@/lib/deliverables",async importOriginal=>{
+  const actual=await importOriginal<typeof import("@/lib/deliverables")>();
+  return {...actual,generateArtifact:async(...args:Parameters<typeof actual.generateArtifact>)=>{
+    if(mock.fail)throw Error("fixture PDF generation failure");
+    return actual.generateArtifact(...args);
+  }};
+});
+const url="postgresql://roofdrafts_fixture@127.0.0.1:55481/roofdrafts_signup_fixture";
+const hash=(bytes:ArrayBuffer)=>createHash("sha256").update(Buffer.from(bytes)).digest("hex");
+
+it.runIf(!!process.env.ROOFDRAFTS_SIGNUP_FIXTURE_DATABASE)("permanently delivers exact bytes, retains paid history, serializes correction and rejects failed delivery",async()=>{
+  if([process.env.ROOFDRAFTS_SIGNUP_FIXTURE_DATABASE,process.env.DATABASE_URL,process.env.DIRECT_URL].some(x=>x!==url))throw Error("Isolated fixture required");
+  try{
+    const [drafter,reviewer,customer,outsider]=await Promise.all(["draft","reviewer","client","outside"].map(email=>prisma.user.create({data:{email:email+"@fixture.test"}})));
+    const org=await prisma.organization.create({data:{name:"Individual",type:"INDIVIDUAL",members:{create:{userId:customer.id,role:"OWNER"}}}});
+    const order=await prisma.order.create({data:{userId:customer.id,organizationId:org.id,address:"Synthetic property",reportType:"residential",turnaround:"standard",status:"PENDING",paymentStatus:"PAID"}});
+    const params={params:Promise.resolve({orderId:order.id})};
+    const save=(geometry=MODEL_GABLE)=>PUT(new NextRequest("http://localhost/model",{method:"PUT",body:JSON.stringify({modelData:geometry,isMock:false,sourceReference:"Authorized synthetic test fixture",sourceAuthorized:true})}),params);
+    const advance=(status:string)=>PATCH(new NextRequest("http://localhost/status",{method:"PATCH",body:JSON.stringify({status})}),params);
+    const pdfReady=()=>prepare(new NextRequest("http://localhost/prepare",{method:"POST"}),params);
+    const correction=()=>revise(new NextRequest("http://localhost/revise",{method:"POST",body:JSON.stringify({reason:"Check area"})}),params);
+    const download=(revision="",kind="pdf")=>GET(new NextRequest("http://localhost/download"+revision),{params:Promise.resolve({orderId:order.id,kind})});
+    const count=async()=>Number((await prisma.$queryRawUnsafe<Array<{count:bigint}>>('SELECT COUNT(*) AS count FROM report_revisions WHERE "orderId"=$1',order.id))[0].count);
+    mock.id=drafter.id;
+    expect((await save()).status).toBe(409);
+    expect((await advance("MODELING")).status).toBe(200);
+    await prisma.order.update({where:{id:order.id},data:{assignedEstimatorId:drafter.id}});
+    mock.id=reviewer.id;expect((await save()).status).toBe(403);
+    mock.id=drafter.id;expect((await save()).status).toBe(200);
+    await prisma.roofModel.update({where:{orderId:order.id},data:{summary:"Stale fixture summary"}});
+    expect((await save()).status).toBe(200);
+    expect((await prisma.roofModel.findUniqueOrThrow({where:{orderId:order.id}})).summary).toBeNull();
+    expect((await pdfReady()).status).toBe(200);
+    expect((await advance("QA_REVIEW")).status).toBe(200);
+    expect((await save()).status).toBe(409);
+    expect((await advance("DELIVERED")).status).toBe(422);
+    mock.id=reviewer.id;mock.fail=true;
+    expect((await advance("DELIVERED")).status).toBe(500);
+    expect(await count()).toBe(0);
+    expect((await prisma.order.findUniqueOrThrow({where:{id:order.id}})).status).toBe("QA_REVIEW");
+    mock.fail=false;
+    const attempted=await Promise.all([advance("DELIVERED"),advance("DELIVERED")]);
+    expect(attempted.filter(r=>r.status===200)).toHaveLength(1);
+    expect(await count()).toBe(1);
+    mock.id=drafter.id;expect((await save()).status).toBe(409);
+    mock.role="CUSTOMER";mock.id=customer.id;
+    expect((await save()).status).toBe(403);
+    const first=await download();expect(first.status).toBe(200);
+    const h1=hash(await first.arrayBuffer());
+    expect(hash(await(await download("?revision=1")).arrayBuffer())).toBe(h1);
+    expect((await correction()).status).toBe(200);
+    expect(hash(await(await download()).arrayBuffer())).toBe(h1);
+    expect((await download("?revision=2")).status).toBe(404);
+    expect((await download("","esx")).status).toBe(404);
+    expect((await download("","xml")).status).toBe(404);
+    mock.id=outsider.id;expect((await download()).status).toBe(403);
+    mock.id=customer.id;
+    await prisma.order.update({where:{id:order.id},data:{paymentStatus:"UNPAID"}});
+    expect((await download()).status).toBe(403);
+    await prisma.order.update({where:{id:order.id},data:{paymentStatus:"PAID"}});
+    await prisma.organizationMember.deleteMany({where:{organizationId:org.id,userId:customer.id}});
+    expect((await download()).status).toBe(403);
+    await prisma.organizationMember.create({data:{organizationId:org.id,userId:customer.id,role:"OWNER"}});
+    mock.role="ESTIMATOR";mock.id=drafter.id;
+    expect((await advance("MODELING")).status).toBe(200);
+    const changed=structuredClone(MODEL_GABLE);
+    for(const v of Object.values(changed.v))v[0]*=1.1;
+    expect((await save(changed)).status).toBe(200);
+    expect((await pdfReady()).status).toBe(200);
+    expect((await advance("QA_REVIEW")).status).toBe(200);
+    mock.id=reviewer.id;expect((await advance("DELIVERED")).status).toBe(200);
+    mock.role="CUSTOMER";mock.id=customer.id;
+    expect(await count()).toBe(2);
+    expect(hash(await(await download("?revision=1")).arrayBuffer())).toBe(h1);
+    const h2=hash(await(await download("?revision=2")).arrayBuffer());
+    expect(h2).not.toBe(h1);
+    expect(hash(await(await download()).arrayBuffer())).toBe(h2);
+    const bytes=(await(await download()).arrayBuffer()).byteLength;
+    const versions=await prisma.reportRevision.findMany({where:{orderId:order.id},orderBy:{number:"asc"}});
+    expect(versions.map(v=>v.pdfSha256)).toEqual([h1,h2]);
+    expect(versions[0].geometrySha256).not.toBe(versions[1].geometrySha256);
+    console.info("Fixture PDF evidence",{bytes,revision1:h1,revision2:h2});
+  }finally{await prisma.$disconnect()}
+});
+
+it.runIf(!!process.env.ROOFDRAFTS_SIGNUP_FIXTURE_DATABASE)("refuses mock laundering, freezes retrospective archives and preserves original PDF bytes",async()=>{
+  if([process.env.ROOFDRAFTS_SIGNUP_FIXTURE_DATABASE,process.env.DATABASE_URL,process.env.DIRECT_URL].some(x=>x!==url))throw Error("Isolated fixture required");
+  try{
+    const {POST:ai}=await import("@/app/api/orders/[orderId]/ai-draft/route");
+    const {POST:archive}=await import("@/app/api/orders/[orderId]/archive-original/route");
+    const {computeRoof}=await import("@/lib/roofcalc");
+    const {PDFDocument}=await import("pdf-lib");
+    const actor=await prisma.user.create({data:{email:"archive-actor@fixture.test"}});
+    mock.id=actor.id;mock.role="ESTIMATOR";
+    const model=computeRoof(MODEL_GABLE);
+    const modelData={totalSqFt:model.totalArea,squares:model.squares,predominantPitch:model.predominantPitch,
+      pitchData:model.facets.map(f=>({id:f.id,pitch:f.pitch,planArea:f.planArea,area:f.area})),
+      ridgeFt:model.byType.ridge,hipFt:model.byType.hip,valleyFt:model.byType.valley,rakeFt:model.byType.rake,eaveFt:model.byType.eave,
+      modelData:MODEL_GABLE as unknown as object};
+    const working=await prisma.order.create({data:{userId:actor.id,address:"Synthetic mock property",reportType:"residential",turnaround:"standard",status:"MODELING"}});
+    const wp={params:Promise.resolve({orderId:working.id})};
+    vi.stubEnv("NODE_ENV","production");vi.stubEnv("GOOGLE_SOLAR_API_KEY","fixture-only");vi.stubEnv("ROOF_EXTRACTOR","google-solar");
+    const fetch=vi.fn();vi.stubGlobal("fetch",fetch);
+    expect((await ai(new NextRequest("http://localhost/draft",{method:"POST"}),wp)).status).toBe(503);
+    expect(fetch).not.toHaveBeenCalled();
+    expect(await prisma.roofModel.findUnique({where:{orderId:working.id}})).toBeNull();
+    vi.unstubAllEnvs();vi.unstubAllGlobals();
+    const save=(g=MODEL_GABLE)=>PUT(new NextRequest("http://localhost/save",{method:"PUT",body:JSON.stringify({modelData:g,isMock:false,sourceReference:"Authorized synthetic survey",sourceAuthorized:true})}),wp);
+    await prisma.roofModel.create({data:{orderId:working.id,...modelData,isMock:true,aiDrafted:true,source:"mock"}});
+    expect((await prepare(new NextRequest("http://localhost/prepare",{method:"POST"}),wp)).status).toBe(422);
+    expect((await PATCH(new NextRequest("http://localhost/status",{method:"PATCH",body:JSON.stringify({status:"QA_REVIEW"})}),wp)).status).toBe(422);
+    expect((await save()).status).toBe(422);
+    const corrected=structuredClone(MODEL_GABLE);corrected.v[Object.keys(corrected.v)[0]][0]+=.1;
+    expect((await save(corrected)).status).toBe(200);
+    const stored=await prisma.roofModel.findUniqueOrThrow({where:{orderId:working.id}});
+    expect(stored.source).toBe("manual-authorized");
+    expect(stored.sourceEvidence).toMatchObject({previousSources:["mock"]});
+
+    const legacy=await prisma.order.create({data:{userId:actor.id,address:"Synthetic original",reportType:"residential",turnaround:"standard",status:"DELIVERED",paymentStatus:"PAID",deliveredAt:new Date("2026-12-01")}});
+    await prisma.deliverable.create({data:{orderId:legacy.id,type:"PDF",url:"https://example.test/authorized-original.pdf",storageKey:"fixture-original"}});
+    const lp={params:Promise.resolve({orderId:legacy.id})};
+    const change=()=>PATCH(new NextRequest("http://localhost/status",{method:"PATCH",body:JSON.stringify({status:"REVISION_REQUESTED"})}),lp);
+    expect((await change()).status).toBe(409);
+    expect(await prisma.reportRevision.count({where:{orderId:legacy.id}})).toBe(0);
+    const doc=await PDFDocument.create();doc.addPage();
+    const original=await doc.save();
+    const form=new FormData();form.set("pdf",new File([new Uint8Array(original)],"original.pdf",{type:"application/pdf"}));
+    form.set("attestation","Authorized original archived from the synthetic fixture.");
+    const request=new NextRequest("http://localhost/archive",{method:"POST",body:form,headers:{"content-length":"10000"}});
+    expect((await archive(request,lp)).status).toBe(403);
+    mock.role="ADMIN";
+    expect((await archive(request,lp)).status).toBe(201);
+    const archived=await prisma.reportRevision.findFirstOrThrow({where:{orderId:legacy.id}});
+    expect(archived.origin).toBe("LEGACY_ORIGINAL_ATTESTED");expect(archived.approvalStatus).toBe("HISTORICAL_UNVERIFIED");
+    expect(archived.geometrySchemaVersion).toBe("historical-unavailable");
+    expect(archived.modelData).toMatchObject({unavailable:true});
+    expect(archived.pdfSha256).toBe(createHash("sha256").update(original).digest("hex"));
+    expect(archived.deliveredAt?.toISOString()).toBe("2026-12-01T00:00:00.000Z");
+    await expect(prisma.reportRevision.update({where:{id:archived.id},data:{approvalStatus:"CHANGED"}})).rejects.toThrow();
+    await expect(prisma.reportRevision.delete({where:{id:archived.id}})).rejects.toThrow();
+    await expect(prisma.$executeRawUnsafe('TRUNCATE TABLE "report_revisions"')).rejects.toThrow();
+    expect((await change()).status).toBe(200);
+    mock.role="CUSTOMER";
+    const downloaded=await GET(new NextRequest("http://localhost/download?revision=1"),{params:Promise.resolve({orderId:legacy.id,kind:"pdf"})});
+    expect(downloaded.status).toBe(200);expect(hash(await downloaded.arrayBuffer())).toBe(archived.pdfSha256);
+  }finally{vi.unstubAllEnvs();vi.unstubAllGlobals();await prisma.$disconnect()}
+});

@@ -1,0 +1,41 @@
+import {it,expect,vi} from "vitest";
+import {NextRequest} from "next/server";
+import {prisma} from "@/lib/prisma";
+import {PUT} from "@/app/api/orders/[orderId]/roof-model/route";
+import {POST as prepare} from "@/app/api/orders/[orderId]/deliverables/route";
+import {PATCH} from "@/app/api/orders/[orderId]/status/route";
+import {POST as review} from "@/app/api/orders/[orderId]/qc/route";
+import {MODEL_GABLE} from "@/lib/roofcalc";
+const mock=vi.hoisted(()=>({actor:"",role:"ESTIMATOR"} ));
+vi.mock("@/lib/auth",()=>({auth:async()=>({user:{id:mock.actor,role:mock.role,email:"qa@example.test"}})}));
+vi.mock("@/lib/notify",()=>({notifyForOrder:async()=>{}}));
+vi.mock("@/lib/audit",()=>({writeAudit:async()=>{},ipFromHeaders:()=>"127.0.0.1"}));
+const url="postgresql://roofdrafts_fixture@127.0.0.1:55481/roofdrafts_signup_fixture";
+it.runIf(!!process.env.ROOFDRAFTS_SIGNUP_FIXTURE_DATABASE)("locks reviewed geometry and requires an assigned independent QC actor while delivery is blocked",async()=>{
+ if([process.env.ROOFDRAFTS_SIGNUP_FIXTURE_DATABASE,process.env.DATABASE_URL,process.env.DIRECT_URL].some(x=>x!==url))throw Error("Isolated fixture required");
+ try{
+ const draft=await prisma.user.create({data:{email:"drafter@example.test",role:"ESTIMATOR"}});
+ const reviewer=await prisma.user.create({data:{email:"reviewer@example.test",role:"QC_REVIEWER"}});
+ const order=await prisma.order.create({data:{userId:draft.id,address:"Synthetic",reportType:"residential",turnaround:"standard",status:"MODELING",assignedEstimatorId:draft.id,assignedReviewerId:reviewer.id}});
+ const params={params:Promise.resolve({orderId:order.id})};
+ const save=()=>PUT(new NextRequest("http://localhost/roof-model",{method:"PUT",body:JSON.stringify({modelData:MODEL_GABLE,isMock:false,sourceReference:"Authorized synthetic test fixture",sourceAuthorized:true})}),params);
+ const advance=(status:string)=>PATCH(new NextRequest("http://localhost/status",{method:"PATCH",body:JSON.stringify({status})}),params);
+ mock.actor=draft.id;
+ expect((await save()).status).toBe(200);
+ await prisma.deliverable.create({data:{orderId:order.id,type:"PDF",url:"https://example.test/draft.pdf"}});
+ expect((await save()).status).toBe(200);
+ expect(await prisma.deliverable.count({where:{orderId:order.id,type:"PDF"}})).toBe(0);
+ expect((await prepare(new NextRequest("http://localhost/deliverables",{method:"POST"}),params)).status).toBe(200);
+ expect((await advance("QA_REVIEW")).status).toBe(200);
+ expect((await save()).status).toBe(409);
+ expect((await advance("DELIVERED")).status).toBe(403);
+ mock.actor=reviewer.id; mock.role="QC_REVIEWER";
+ const model=await prisma.roofModel.findUniqueOrThrow({where:{orderId:order.id}});
+ const result=await review(new NextRequest("http://localhost/qc",{method:"POST",body:JSON.stringify({decision:"approve",modelUpdatedAt:model.updatedAt.toISOString(),notes:"Synthetic QC fixture"})}),params);
+ expect(result.status).toBe(200);
+ expect((await advance("DELIVERED")).status).toBe(403);
+ expect((await save()).status).toBe(403);
+ expect((await prepare(new NextRequest("http://localhost/deliverables",{method:"POST"}),params)).status).toBe(403);
+ expect((await prisma.order.findUniqueOrThrow({where:{id:order.id}})).status).toBe("QA_REVIEW");
+ }finally{await prisma.$disconnect()}
+});

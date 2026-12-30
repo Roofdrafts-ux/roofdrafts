@@ -15,6 +15,7 @@ export const ALLOWED_TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
 export interface TransitionContext {
   hasModel: boolean;
   isMock: boolean;
+  hasPdf?: boolean;
   /** True when the saved model is an unverified AI draft (not yet human-verified). */
   aiDrafted?: boolean;
 }
@@ -53,6 +54,9 @@ export function validateTransition(
       ok: false,
       error: "Cannot deliver: roof model is flagged as mock (traced over mock imagery).",
     };
+  }
+  if (to === "DELIVERED" && (!ctx.hasModel || !ctx.hasPdf)) {
+    return { ok: false, error: "Save the model and prepare the PDF before marking it delivered." };
   }
   return { ok: true };
 }

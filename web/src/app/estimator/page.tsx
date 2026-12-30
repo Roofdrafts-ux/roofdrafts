@@ -1,4 +1,6 @@
-import { requireRole } from "@/lib/auth-helpers";
+import { requireAuth } from "@/lib/auth-helpers";
+import { redirect } from "next/navigation";
+import { canDraft } from "@/lib/work-access";
 import { prisma } from "@/lib/prisma";
 import { STATUS_META } from "@/lib/orders";
 import { Countdown } from "@/components/estimator/Countdown";
@@ -18,10 +20,12 @@ const REPORT_LABEL: Record<string, string> = {
 };
 
 export default async function EstimatorQueuePage() {
-  const session = await requireRole("ESTIMATOR");
+  const session = await requireAuth();
 
+  if(!canDraft(session.user.role))redirect("/unauthorized");
+  const vendor=session.user.role==="VENDOR";
   // Unclaimed work, soonest SLA first.
-  const unclaimed = await prisma.order.findMany({
+  const unclaimed = vendor ? [] : await prisma.order.findMany({
     where: {
       assignedEstimatorId: null,
       status: { in: ["PENDING", "MODELING", "REVISION_REQUESTED"] },
@@ -47,7 +51,7 @@ export default async function EstimatorQueuePage() {
             <RoofMark size={24} />
             <span className="rd-est-brand-roof">roof</span>
             <span className="rd-est-brand-drafts">drafts</span>
-            <span className="rd-est-tag">estimator</span>
+            <span className="rd-est-tag">{vendor?"vendor":"estimator"}</span>
           </Link>
           <div className="rd-est-header-right">
             <span className="rd-est-user">{session.user.name ?? session.user.email}</span>
@@ -91,7 +95,7 @@ export default async function EstimatorQueuePage() {
         </section>
 
         {/* Unclaimed pool */}
-        <section style={{ marginTop: 36 }}>
+        <section style={{ marginTop: 36 }} hidden={vendor}>
           <h2 className="rd-est-h2">
             Unclaimed pool <span className="rd-est-count">{unclaimed.length}</span>
           </h2>

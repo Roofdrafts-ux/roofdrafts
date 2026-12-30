@@ -6,6 +6,7 @@ import { ORG_COOKIE } from "@/lib/org";
 /** POST /api/org/switch — set the caller's active organization (must be a member). */
 export async function POST(req: NextRequest) {
   const session = await auth();
+  if(session?.user && ["VENDOR","QC_REVIEWER"].includes(session.user.role)) return NextResponse.json({error:"Forbidden"},{status:403});
   if (!session?.user) return NextResponse.json({ error: "Unauthenticated" }, { status: 401 });
 
   const organizationId = String((await req.json().catch(() => ({})))?.organizationId ?? "");

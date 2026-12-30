@@ -13,6 +13,7 @@ export interface InvoicePdfData {
   number: string;
   status: string;
   orgName: string;
+  billingMonth?: string | null;
   createdAt: Date;
   dueAt: Date | null;
   subtotalUsd: number;
@@ -23,7 +24,7 @@ export interface InvoicePdfData {
 
 export async function renderInvoicePdf(d: InvoicePdfData): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
-  const page = doc.addPage([612, 792]);
+  let page = doc.addPage([612, 792]);
   const font = await doc.embedFont(StandardFonts.Helvetica);
   const bold = await doc.embedFont(StandardFonts.HelveticaBold);
   const { width, height } = page.getSize();
@@ -52,23 +53,34 @@ export async function renderInvoicePdf(d: InvoicePdfData): Promise<Uint8Array> {
   text(date(d.createdAt), width - M - 80, y, 10, font, INK);
   y -= 14;
   text(`Due ${date(d.dueAt)}`, width - M - 80, y, 9, font, INK2);
+  if (d.billingMonth) text("Billing month: " + d.billingMonth + " (Central Time)", M, y, 9, font, INK2);
   y -= 28;
 
   // Line items
-  text("REPORT", M, y, 8, bold, INK2);
-  text("PROPERTY", M + 90, y, 8, bold, INK2);
-  text("AMOUNT", width - M - 70, y, 8, bold, INK2);
-  y -= 6;
-  page.drawLine({ start: { x: M, y }, end: { x: width - M, y }, thickness: 0.75, color: HAIR });
-  y -= 16;
+  const columns = () => {
+    text("REPORT", M, y, 8, bold, INK2);
+    text("PROPERTY", M + 90, y, 8, bold, INK2);
+    text("AMOUNT", width - M - 70, y, 8, bold, INK2);
+    y -= 6;
+    page.drawLine({ start: { x: M, y }, end: { x: width - M, y }, thickness: 0.75, color: HAIR });
+    y -= 16;
+  };
+  columns();
+  const nextPage = () => {
+    page = doc.addPage([612, 792]);
+    y = height - M;
+    text(d.number + " (continued)", M, y, 12, bold);
+    y -= 26;
+  };
   for (const l of d.lines) {
-    if (y < M + 90) break;
+    if (y < M + 54) { nextPage(); columns(); }
     text(l.displayId, M, y, 9.5, font, INK);
-    const addr = l.address.length > 46 ? l.address.slice(0, 45) + "…" : l.address;
+    const addr = l.address.length > 46 ? l.address.slice(0, 43) + "..." : l.address;
     text(addr, M + 90, y, 9.5, font, INK2);
     text(usd(l.priceUsd), width - M - 70, y, 9.5, font, INK);
     y -= 16;
   }
+  if (y < M + 86) nextPage();
 
   // Totals
   y -= 6;
@@ -84,6 +96,8 @@ export async function renderInvoicePdf(d: InvoicePdfData): Promise<Uint8Array> {
   y -= 2;
   totRow("Total due", usd(d.totalUsd), true);
 
-  text("Thank you for your business · Roofdrafts · Net terms apply", M, M - 14, 8, font, INK2);
+  for (const [index, sheet] of doc.getPages().entries()) {
+    sheet.drawText("RoofDrafts  |  Page " + (index + 1) + " of " + doc.getPageCount(), { x: M, y: M - 14, size: 8, font, color: INK2 });
+  }
   return doc.save();
 }

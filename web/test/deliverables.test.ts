@@ -58,6 +58,8 @@ describe("XML exporter", () => {
 describe("ESX exporter", () => {
   it("produces a valid zip containing the sketch + manifest", async () => {
     const a = await generateArtifact("XACTIMATE_ESX", data());
+    expect(a.filename).toMatch(/-UNVALIDATED-sketch\.zip$/);
+    expect(a.mimeType).toBe("application/zip");
     // ZIP magic bytes 'PK'
     expect(a.bytes[0]).toBe(0x50);
     expect(a.bytes[1]).toBe(0x4b);

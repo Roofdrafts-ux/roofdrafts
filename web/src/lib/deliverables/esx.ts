@@ -7,15 +7,7 @@ function esc(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
-/**
- * Xactimate ESX exporter.
- *
- * An .ESX is a ZIP container holding an XML sketch Xactimate imports. The EXACT
- * Xactimate schema is a vendor-compatibility task requiring a real Xactimate
- * license to validate against — we DO NOT guess it. This produces a structured,
- * clearly-labeled sketch behind the Exporter interface so the pipeline is real;
- * swapping in the validated schema is a contained change here.
- */
+/** Internal review archive only. Native ESX requires the authorized Verisk workflow. */
 export const esxExporter: Exporter = {
   kind: "XACTIMATE_ESX",
   generate(data: RoofReportData): DeliverableArtifact {
@@ -68,8 +60,8 @@ ${facetXml}
 
     return {
       kind: "XACTIMATE_ESX",
-      filename: `${data.displayId}${data.isMock ? "-DRAFT" : ""}.esx`,
-      mimeType: "application/octet-stream",
+      filename: `${data.displayId}-UNVALIDATED-sketch.zip`,
+      mimeType: "application/zip",
       bytes: zipped,
       isMock: data.isMock,
     };

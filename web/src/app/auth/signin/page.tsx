@@ -4,6 +4,7 @@ import { Suspense, useState } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { isOrderCallback, sameOriginResume } from "@/lib/order-resume";
 import { RoofMark } from "@/components/primitives";
 
 export default function SignInPage() {
@@ -30,11 +31,12 @@ function SignInForm() {
     setLoading(true);
     setError("");
 
+    const next = sameOriginResume(callbackUrl, window.location.origin);
     const res = await signIn("credentials", {
       email,
       password,
       redirect: false,
-      callbackUrl,
+      callbackUrl: next,
     });
 
     setLoading(false);
@@ -42,7 +44,7 @@ function SignInForm() {
     if (res?.error) {
       setError("Invalid email or password.");
     } else if (res?.url) {
-      router.push(res.url);
+      router.push(next);
     }
   }
 
@@ -118,7 +120,7 @@ function SignInForm() {
 
         <p className="rd-auth-footer">
           Don't have an account?{" "}
-          <Link href="/auth/signup" className="rd-auth-link">Create one</Link>
+          <Link href={isOrderCallback(callbackUrl)?"/auth/signup?callbackUrl="+encodeURIComponent(callbackUrl):"/auth/signup"} className="rd-auth-link">Create one</Link>
         </p>
         <p className="rd-auth-trust">PDF measurement reports · 6–10 hr target turnaround · volume pricing</p>
       </div>

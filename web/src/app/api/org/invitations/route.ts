@@ -26,6 +26,7 @@ async function sendInvite(to: string, orgName: string, token: string) {
 /** GET /api/org/invitations — pending invites for the active org (admin+). */
 export async function GET() {
   const session = await auth();
+  if(session?.user && ["VENDOR","QC_REVIEWER"].includes(session.user.role)) return NextResponse.json({error:"Forbidden"},{status:403});
   if (!session?.user) return NextResponse.json({ error: "Unauthenticated" }, { status: 401 });
   const m = await getCurrentMembership(session.user.id);
   if (!m || !orgAtLeast(m.role, "ADMIN")) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
@@ -40,6 +41,7 @@ export async function GET() {
 /** POST /api/org/invitations — invite a teammate by email (admin+). */
 export async function POST(req: NextRequest) {
   const session = await auth();
+  if(session?.user && ["VENDOR","QC_REVIEWER"].includes(session.user.role)) return NextResponse.json({error:"Forbidden"},{status:403});
   if (!session?.user) return NextResponse.json({ error: "Unauthenticated" }, { status: 401 });
   const m = await getCurrentMembership(session.user.id);
   if (!m || !orgAtLeast(m.role, "ADMIN")) return NextResponse.json({ error: "Forbidden" }, { status: 403 });

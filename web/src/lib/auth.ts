@@ -6,6 +6,8 @@ import Google from "next-auth/providers/google";
 import bcrypt from "bcryptjs";
 import { prisma } from "./prisma";
 import { authConfig } from "./auth.config";
+import { alertNewGoogleAccount } from "./account-alerts";
+import { recordSuccessfulLogin } from "./user-activity";
 import { rateLimit, clientIp } from "./rate-limit";
 import type { Role } from "../generated/prisma/enums";
 
@@ -70,6 +72,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       },
     }),
   ],
+  events: {
+    async signIn(event) {
+      if (event.user.id) await recordSuccessfulLogin(event.user.id);
+      await alertNewGoogleAccount(event);
+    },
+  },
   callbacks: {
     async signIn({ account, profile }) {
       // Only link/sign in Google identities whose email Google has actually
