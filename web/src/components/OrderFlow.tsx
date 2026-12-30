@@ -227,7 +227,7 @@ export function OrderFlow({ open, onClose }: { open: boolean; onClose: () => voi
     >
       <div
         ref={cardRef}
-        className="tp-card"
+        className="tp-card rd-order-dialog"
         role="dialog"
         aria-modal="true"
         aria-labelledby="orderflow-title"
@@ -277,8 +277,8 @@ export function OrderFlow({ open, onClose }: { open: boolean; onClose: () => voi
             onClick={close}
             aria-label="Close"
             style={{
-              width: 32,
-              height: 32,
+              width: 44,
+              height: 44,
               borderRadius: 8,
               border: "1px solid var(--nj2-border)",
               background: "var(--nj2-bg-card)",
@@ -295,9 +295,9 @@ export function OrderFlow({ open, onClose }: { open: boolean; onClose: () => voi
         {phase === "form" && (
           <>
             {/* stepper */}
-            <div style={{ display: "flex", gap: 0, padding: "14px 22px 0" }}>
+            <div className="rd-order-stepper" aria-label="Order progress" style={{ display: "flex", gap: 0, padding: "14px 22px 0" }}>
               {STEPS.map((s, i) => (
-                <div key={s} style={{ flex: 1, display: "flex", alignItems: "center", gap: 8 }}>
+                <div key={s} aria-current={i===step?"step":undefined} style={{ flex: 1, display: "flex", alignItems: "center", gap: 8 }}>
                   <span
                     style={{
                       width: 22,
@@ -438,7 +438,7 @@ export function OrderFlow({ open, onClose }: { open: boolean; onClose: () => voi
                   >
                     Report type
                   </div>
-                  <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 10 }}>
+                  <div className="rd-order-choices" style={{ display: "grid", gridTemplateColumns: "repeat(3,minmax(0,1fr))", gap: 10 }}>
                     {Object.entries(RTYPES).map(([k, v]) => (
                       <Choice
                         key={k}
@@ -893,6 +893,7 @@ function Choice({
   return (
     <button
       onClick={onClick}
+      aria-pressed={active}
       style={{
         display: "flex",
         flexDirection: "column",

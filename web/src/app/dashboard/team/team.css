@@ -20,3 +20,11 @@
 .rd-team-feedback p{margin:0;color:#136445}
 .rd-team-feedback [role=alert]{color:#913a2b}
 @media (max-width:575px){.rd-team-invite{grid-template-columns:1fr}.rd-team-list li .rd-team-person{flex-basis:100%}}
+
+.rd-team-panel,.rd-team-list,.rd-team-list li { border-color: var(--workspace-line); }
+.rd-team-panel h2,.rd-team-person { color: var(--workspace-text); }
+.rd-team-panel p,.rd-team-person span { color: var(--workspace-secondary); }
+.rd-team input,.rd-team select { min-height: 44px; border-color: #adbfc9; border-radius: 10px; color: var(--workspace-text); }
+.rd-team-badge { background: var(--workspace-primary-soft); color: var(--workspace-primary); }
+.rd-team-text-action { min-height: 44px; color: var(--workspace-danger); border-color: var(--workspace-danger); border-radius: 24px; }
+.rd-team :is(button,select,input):focus-visible,.rd-team-heading a:focus-visible { outline-color: var(--workspace-focus); }

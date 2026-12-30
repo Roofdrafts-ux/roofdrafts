@@ -68,3 +68,12 @@
   margin: 0;
 }
 .rd-pay-loading { font-size: 13px; color: var(--nj2-fg-3); text-align: center; }
+
+.rd-pay-main { max-width: 560px; padding: 32px 24px 64px; }
+.rd-pay-card { border: 1px solid var(--workspace-line); border-radius: 18px; box-shadow: none; }
+.rd-pay-h1 { font-size: 26px; font-weight: 600; }
+.rd-pay-summary { background: var(--workspace-background); border-color: var(--workspace-line); border-radius: 12px; }
+.rd-pay-amount { color: var(--workspace-primary); }
+.rd-pay-note { color: var(--workspace-secondary); font-size: 13px; }
+.rd-pay-err { color: var(--workspace-danger); background: var(--workspace-danger-soft); border-color: var(--workspace-danger); }
+@media(max-width:600px) { .rd-pay-main { padding: 24px 16px 48px; } .rd-pay-card { padding: 20px 16px; } }

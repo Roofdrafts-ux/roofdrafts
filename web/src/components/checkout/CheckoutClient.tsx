@@ -36,23 +36,27 @@ export function CheckoutClient({
   useEffect(() => {
     let active = true;
     (async () => {
-      const res = await fetch("/api/stripe/payment-intent", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ orderId }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!active) return;
-      if (res.ok && data.clientSecret) setClientSecret(data.clientSecret);
-      else setErr(data.error ?? "Could not start checkout.");
+      try {
+        const res = await fetch("/api/stripe/payment-intent", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ orderId }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!active) return;
+        if (res.ok && data.clientSecret) setClientSecret(data.clientSecret);
+        else setErr(data.error ?? "Could not start checkout.");
+      } catch {
+        if (active) setErr("Checkout could not connect. Your order is saved. Please refresh and try again.");
+      }
     })();
     return () => {
       active = false;
     };
   }, [orderId]);
 
-  if (err) return <p className="rd-pay-err">{err}</p>;
-  if (!clientSecret) return <p className="rd-pay-loading">Preparing secure checkout…</p>;
+  if (err) return <p className="rd-pay-err" role="alert">{err}</p>;
+  if (!clientSecret) return <p className="rd-pay-loading" role="status">Preparing secure checkout…</p>;
 
   return (
     <Elements
@@ -62,10 +66,12 @@ export function CheckoutClient({
         appearance: {
           theme: "flat",
           variables: {
-            colorPrimary: "#BE5630",
-            colorText: "#15120D",
+            colorPrimary: "#245c73",
+            colorText: "#20272d",
+            colorDanger: "#942b30",
+            colorBackground: "#ffffff",
             fontFamily: "system-ui, sans-serif",
-            borderRadius: "6px",
+            borderRadius: "10px",
           },
         },
       }}
@@ -94,13 +100,17 @@ function PayForm({
     if (!stripe || !elements) return;
     setBusy(true);
     setErr("");
-    const { error } = await stripe.confirmPayment({
-      elements,
-      confirmParams: { return_url: returnUrl },
-    });
-    // If we reach here, confirmation failed before redirect.
-    if (error) {
-      setErr(error.message ?? "Payment failed.");
+    try {
+      const { error } = await stripe.confirmPayment({
+        elements,
+        confirmParams: { return_url: returnUrl },
+      });
+      if (error) {
+        setErr(error.message ?? "Payment failed.");
+        setBusy(false);
+      }
+    } catch {
+      setErr("The payment connection was interrupted. Check your order before retrying.");
       setBusy(false);
     }
   }
@@ -108,11 +118,11 @@ function PayForm({
   return (
     <form onSubmit={submit} className="rd-pay-form">
       <PaymentElement />
-      {err && <p className="rd-pay-err">{err}</p>}
+      {err && <p className="rd-pay-err" role="alert">{err}</p>}
       <button type="submit" disabled={!stripe || busy} className="nj2-btn nj2-btn-brand nj2-btn-lg rd-pay-submit">
         {busy ? "Processing…" : `Pay ${dollars(amount)} · ${displayId}`}
       </button>
-      <p className="rd-pay-note">Payments are processed securely by Stripe. Test mode in development.</p>
+      <p className="rd-pay-note">Payments are processed securely by Stripe.</p>
     </form>
   );
 }
